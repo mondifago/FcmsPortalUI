@@ -161,7 +161,6 @@
 {
     <ScheduleDetailsModal IsVisible="showScheduleDetailsModal"
                           ScheduleEntry="selectedSchedule"
-                          OnEdit="EditSchedule"
                           OnClose="CloseScheduleDetailsModal" />
 }
 
@@ -312,7 +311,6 @@
     {
         selectedSchedule = schedule;
         showEditModal = true;
-        showScheduleDetailsModal = false;
     }
 
     private void DeleteSchedule(ScheduleEntry schedule)

@@ -1,105 +1,53 @@
 ﻿@using FcmsPortal.Models
-@using FcmsPortal.Enums
-@using FcmsPortalUI.Services
 
-<div class="modal @(IsVisible ? "show" : "")" style="display: @(IsVisible ? "block" : "none");" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Schedule Details</h5>
-                <button type="button" class="btn-close" @onclick="Close"></button>
-            </div>
+<div class="modal fade show @(IsVisible ? "d-block" : "d-none")" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content fcms-modal-panel">
             <div class="modal-body">
-                @if (ScheduleEntry == null)
-                {
-                    <p>Error: Schedule entry not found.</p>
-                }
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="modal-title fcms-picker-title mb-0">Schedule Details</h5>
+                    <button type="button" class="fcms-picker-close" @onclick="Close">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+
                 @if (ScheduleEntry != null)
                 {
-                    <div class="card mb-4">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center">
+                    <div class="fcms-surface-light">
+                        <dl class="row mb-0">
+                            <dt class="col-4">Type</dt>
+                            <dd class="col-8">
                                 <span class="badge @Util.GetScheduleTypeColor(ScheduleEntry)">
                                     <i class="fa fa-@Util.GetScheduleTypeIcon(ScheduleEntry) me-1"></i>
                                     @Util.GetScheduleTypeDisplayName(ScheduleEntry)
                                 </span>
-                                <h5 class="mb-0 ms-2">@Util.GetScheduleTitle(ScheduleEntry)</h5>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <h6>Date and Time</h6>
-                                    <p>
-                                        <i class="fa fa-calendar me-2"></i>
-                                        @ScheduleEntry.DateTime.ToString("dddd, MMMM d, yyyy")
-                                    </p>
-                                    <p>
-                                        <i class="fa fa-clock me-2"></i>
-                                        @ScheduleEntry.DateTime.ToString("h:mm tt") - @ScheduleEntry.DateTime.Add(ScheduleEntry.Duration).ToString("h:mm tt")
-                                        (@ScheduleEntry.Duration.TotalMinutes minutes)
-                                    </p>
-                                </div>
-                                <div class="col-md-6">
-                                    <h6>Location</h6>
-                                    <p>
-                                        <i class="fa fa-map-marker-alt me-2"></i>
-                                        @ScheduleEntry.Venue
-                                    </p>
-                                </div>
-                            </div>
+                            </dd>
 
-                           
-                            @if (string.IsNullOrEmpty(ScheduleEntry.Meeting) == false)
-                            {
-                                <div class="mb-3">
-                                    <h6>Meeting Details</h6>
-                                    <p>@ScheduleEntry.Meeting</p>
-                                </div>
-                            }
+                            <dt class="col-4">Title</dt>
+                            <dd class="col-8">@Util.GetScheduleTitle(ScheduleEntry)</dd>
 
-                            @if (string.IsNullOrEmpty(ScheduleEntry.Event) == false)
-                            {
-                                <div class="mb-3">
-                                    <h6>Event Details</h6>
-                                    <p>@ScheduleEntry.Event</p>
-                                </div>
-                            }
+                            <dt class="col-4">Date</dt>
+                            <dd class="col-8">@ScheduleEntry.DateTime.ToString("dddd, MMMM d, yyyy")</dd>
 
-                            @if (ScheduleEntry.IsRecurring)
-                            {
-                                <div class="mb-3">
-                                    <h6>Recurrence</h6>
-                                    <p>
-                                        <i class="fa fa-repeat me-2"></i>
-                                        Repeats every @ScheduleEntry.RecurrenceInterval
-                                        @ScheduleEntry.RecurrencePattern?.ToString().ToLower()@(ScheduleEntry.RecurrenceInterval > 1 ? "s" : "")
+                            <dt class="col-4">Time</dt>
+                            <dd class="col-8">
+                                @ScheduleEntry.DateTime.ToString("h:mm tt") - @ScheduleEntry.DateTime.Add(ScheduleEntry.Duration).ToString("h:mm tt")
+                                (@ScheduleEntry.Duration.TotalMinutes minutes)
+                            </dd>
 
-                                        @if (ScheduleEntry.RecurrencePattern == RecurrenceType.Weekly && ScheduleEntry.DaysOfWeek?.Any() == true)
-                                        {
-                                            <span>on @string.Join(", ", ScheduleEntry.DaysOfWeek)</span>
-                                        }
+                            <dt class="col-4">Venue</dt>
+                            <dd class="col-8">@ScheduleEntry.Venue</dd>
 
-                                        @if (ScheduleEntry.RecurrencePattern == RecurrenceType.Monthly && ScheduleEntry.DayOfMonth.HasValue)
-                                        {
-                                            <span>on day @ScheduleEntry.DayOfMonth of the month</span>
-                                        }
-
-                                        @if (ScheduleEntry.EndDate.HasValue)
-                                        {
-                                            <span>until @ScheduleEntry.EndDate.Value.ToShortDateString()</span>
-                                        }
-                                    </p>
-                                </div>
-                            }
-                        </div>
+                            <dt class="col-4">Details</dt>
+                            <dd class="col-8 mb-0">@(string.IsNullOrEmpty(ScheduleEntry.Meeting) ? ScheduleEntry.Event : ScheduleEntry.Meeting)</dd>
+                        </dl>
                     </div>
                 }
+                <div class="d-flex justify-content-end mt-3">
+                    <button type="button" class="btn btn-secondary" @onclick="Close">Close</button>
+                </div>
 
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" @onclick="Close">Close</button>
-                
             </div>
         </div>
     </div>
@@ -113,16 +61,10 @@
 @code {
     [Parameter] public bool IsVisible { get; set; }
     [Parameter] public ScheduleEntry ScheduleEntry { get; set; } = new ScheduleEntry();
-    [Parameter] public EventCallback<ScheduleEntry> OnEdit { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 
     private void Close()
     {
         OnClose.InvokeAsync();
-    }
-
-    private void Edit()
-    {
-        OnEdit.InvokeAsync(ScheduleEntry);
     }
 }
