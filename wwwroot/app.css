@@ -605,7 +605,8 @@ main {
             background-color: #ffffff;
         }
 
-        .calendar-table td.calendar-today {
+        .calendar-table td.calendar-today,
+        .weekly-calendar th.calendar-today {
             box-shadow: inset 0 0 0 2px #5a3e2b;
         }
 
@@ -637,16 +638,21 @@ main {
 
 .weekly-calendar {
     table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 4px;
+    color: #5a3e2b;
 }
 
-    .weekly-calendar th,
-    .weekly-calendar td {
-        width: calc(100% / 8);
+    .weekly-calendar th {
+        padding: 4px;
+        border-radius: 6px;
     }
 
     .weekly-calendar td {
         height: 60px;
         padding: 4px;
+        background-color: #fdf6f0;
+        border-radius: 6px;
     }
 
 .calendar-event .card:hover {

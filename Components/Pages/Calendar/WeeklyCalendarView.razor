@@ -3,29 +3,32 @@
 @using FcmsPortal.Constants
 @using FcmsPortalUI.DTOs
 
-<div class="card mb-4">
-    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-        <h4 class="mb-0">Weekly Calendar</h4>
-        <div>
-            <button class="btn btn-sm btn-light me-2" @onclick="PreviousWeek">
-                <i class="fa fa-chevron-left"></i>
-            </button>
-            <span class="text-white">Week of @StartOfWeek.ToString("MMM d, yyyy")</span>
-            <button class="btn btn-sm btn-light ms-2" @onclick="NextWeek">
-                <i class="fa fa-chevron-right"></i>
-            </button>
+<div class="card fcms-tab-card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center py-1">
+        <button class="btn btn-sm btn-fcms" @onclick="PreviousWeek">
+            <i class="fa fa-arrow-left"></i>
+        </button>
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0">@StartOfWeek.ToString("MMM d") - @StartOfWeek.AddDays(FcmsConstants.DAYS_IN_WEEK - 1).ToString("MMM d, yyyy")</h5>
+            @if (!IsCurrentWeek())
+            {
+                <button class="btn btn-sm btn-outline-secondary ms-2" @onclick="GoToToday">Today</button>
+            }
         </div>
+        <button class="btn btn-sm btn-fcms" @onclick="NextWeek">
+            <i class="fa fa-arrow-right"></i>
+        </button>
     </div>
-    <div class="card-body p-0">
+    <div class="card-body p-2">
         <div class="table-responsive">
-            <table class="table table-bordered m-0 weekly-calendar">
+            <table class="weekly-calendar w-100">
                 <thead>
                     <tr>
-                        <th style="width: 60px;">Time</th>
+                        <th style="width: 70px;"></th>
                         @for (int day = 0; day < FcmsConstants.DAYS_IN_WEEK; day++)
                         {
                             var date = StartOfWeek.AddDays(day);
-                            <th class="text-center @(IsToday(date) ? "bg-info-subtle" : "")">
+                            <th class="text-center @(IsToday(date) ? "calendar-today" : "")">
                                 <div>@date.ToString("ddd")</div>
                                 <div class="font-weight-bold">@date.ToString("MMM d")</div>
                             </th>
@@ -36,7 +39,7 @@
                     @for (int hour = FcmsConstants.SCHOOL_DAY_START_HOUR; hour < FcmsConstants.SCHOOL_DAY_END_HOUR; hour++)
                     {
                         <tr style="height: 80px;">
-                            <td class="text-center align-middle">
+                            <td class="text-center align-middle bg-transparent small">
                                 @(hour > FcmsConstants.NOON_HOUR ? (hour - FcmsConstants.NOON_HOUR) : hour):00 @(hour >= FcmsConstants.NOON_HOUR ? "PM" : "AM")
                             </td>
                             @for (int day = 0; day < FcmsConstants.DAYS_IN_WEEK; day++)
@@ -47,12 +50,12 @@
                                 var events = GetSchedulesForTimeSlot(date, startTime, endTime);
                                 var classesInSlot = GetClassSchedulesForHour(date, hour);
 
-                                <td class="position-relative @(IsToday(date) ? "bg-info-subtle" : "")">
+                                <td class="@(IsToday(date) ? "bg-white" : "")">
                                     @if (events.Any())
                                     {
                                         @foreach (var evt in events)
                                         {
-                                            <div class="calendar-event-weekly @Util.GetScheduleTypeColor(evt)" role="button"
+                                            <div class="calendar-event-weekly @Util.GetScheduleTypeColor(evt) text-white" role="button"
                                                  @onclick="() => OnScheduleClicked.InvokeAsync(evt)">
                                                 <div class="small text-truncate">
                                                     @evt.DateTime.ToString("h:mm") - @Util.GetScheduleTitle(evt)
@@ -72,7 +75,7 @@
                                         }
                                         else
                                         {
-                                            <div class="calendar-event-weekly text-bg-info" role="button"
+                                            <div class="calendar-event-weekly bg-info text-white" role="button"
                                                  @onclick="() => OnClassScheduleClicked.InvokeAsync(classSchedule)">
                                                 <div class="small text-truncate">
                                                     @classSchedule.DateTime.ToString("h:mm") - @Util.GetCourseCode(classSchedule.Course) · @classSchedule.Topic
@@ -110,6 +113,17 @@
     {
         CurrentDate = CurrentDate.AddDays(FcmsConstants.DAYS_IN_WEEK);
         CurrentDateChanged.InvokeAsync(CurrentDate);
+    }
+
+    private void GoToToday()
+    {
+        CurrentDate = DateTime.Today;
+        CurrentDateChanged.InvokeAsync(CurrentDate);
+    }
+
+    private bool IsCurrentWeek()
+    {
+        return StartOfWeek == LogicMethods.GetWeekStart(DateTime.Today);
     }
 
     private List<ScheduleEntry> GetSchedulesForTimeSlot(DateTime date, DateTime startTime, DateTime endTime)
