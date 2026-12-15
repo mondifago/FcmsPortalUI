@@ -116,7 +116,7 @@
 
             @if (viewMode != "month" && viewMode != "week")
             {
-                <DailyScheduleList Title="Schedule for"
+                <DailyScheduleList 
                                    SelectedDate="currentDate"
                                    SelectedDateChanged="HandleDateChanged"
                                    Schedules="GetFilteredSchedules(currentDate)"
@@ -296,7 +296,7 @@
     
     private bool ShowSelectedDayList => showDailyView && selectedDate.HasValue && viewMode == "month";
 
-    private RenderFragment SelectedDayList(bool isCompact) => @<DailyScheduleList Title="Schedule for"
+    private RenderFragment SelectedDayList(bool isCompact) => @<DailyScheduleList 
                                                                                   SelectedDate="selectedDate.GetValueOrDefault()"
                                                                                   SelectedDateChanged="HandleDateChanged"
                                                                                   Schedules="GetFilteredSchedules(selectedDate.GetValueOrDefault())"

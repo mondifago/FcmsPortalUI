@@ -1605,6 +1605,17 @@ main {
     padding: 1rem;
 }
 
+.fcms-list-group {
+    --bs-list-group-bg: #fdf6f0;
+    --bs-list-group-color: #5a3e2b;
+    --bs-list-group-border-color: #5a3e2b;
+    --bs-list-group-action-color: #5a3e2b;
+    --bs-list-group-action-hover-color: #5a3e2b;
+    --bs-list-group-action-hover-bg: #ffffff;
+    --bs-list-group-action-active-color: #5a3e2b;
+    --bs-list-group-action-active-bg: #ffffff;
+}
+
 /* ===== Reusable tabs ===== */
 .fcms-tabs {
     border-bottom: var(--bs-border-width) solid var(--bs-border-color-translucent);

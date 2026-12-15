@@ -3,29 +3,35 @@
 @using FcmsPortal.Enums
 @using FcmsPortalUI.DTOs
 
-<div class="card">
-    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <h4 class="mb-0">@Title for @SelectedDate.ToString("MMMM d, yyyy")</h4>
-        <div>
-            @if (!IsCompact)
-            {
-                <button class="btn btn-sm btn-light me-2" @onclick="PreviousDay">
-                    <i class="fa fa-chevron-left"></i>
-                </button>
-            }
-            <span class="text-white">@SelectedDate.ToString("dddd")</span>
-            @if (!IsCompact)
-            {
-                <button class="btn btn-sm btn-light ms-2" @onclick="NextDay">
-                    <i class="fa fa-chevron-right"></i>
-                </button>
-            }
+<div class="card fcms-tab-card">
+    @if (IsCompact)
+    {
+        <div class="card-header">
+            <h5 class="mb-0">@SelectedDate.ToString("ddd, MMM d, yyyy")</h5>
         </div>
-    </div>
+    }
+    else
+    {
+        <div class="card-header d-flex justify-content-between align-items-center py-1">
+            <button class="btn btn-sm btn-fcms" @onclick="PreviousDay">
+                <i class="fa fa-arrow-left"></i>
+            </button>
+            <div class="d-flex align-items-center">
+                <h5 class="mb-0">@SelectedDate.ToString("ddd, MMM d, yyyy")</h5>
+                @if (!IsToday())
+                {
+                    <button class="btn btn-sm btn-outline-secondary ms-2" @onclick="GoToToday">Today</button>
+                }
+            </div>
+            <button class="btn btn-sm btn-fcms" @onclick="NextDay">
+                <i class="fa fa-arrow-right"></i>
+            </button>
+        </div>
+    }
     <div class="card-body">
         @if (!Schedules.Any() && !ClassSchedules.Any())
         {
-            <div class="alert alert-info">
+            <div class="fcms-surface-light">
                 <i class="fa fa-info-circle me-2"></i>
                 No @(ScheduleTypesLabel.ToLower()) found for this date.
             </div>
@@ -33,7 +39,7 @@
 
         @if (Schedules.Any())
         {
-            <div class="list-group">
+            <div class="list-group fcms-list-group">
                 @foreach (var schedule in Schedules.OrderBy(s => s.DateTime.TimeOfDay))
                 {
                     <div class="list-group-item list-group-item-action">
@@ -84,7 +90,7 @@
         @if (ClassSchedules.Any())
         {
             <h6 class="@(Schedules.Any() ? "mt-3" : "") mb-2">@ClassSchedules.First().ClassLevel.ToDisplayName() classes</h6>
-            <div class="list-group">
+            <div class="list-group fcms-list-group">
                 @foreach (var classSchedule in ClassSchedules)
                 {
                     <div class="list-group-item">
@@ -92,7 +98,7 @@
                             <div>
                                 @if (classSchedule.ClassSessionId == null)
                                 {
-                                    <h6 class="mb-1 text-muted">Unassigned</h6>
+                                    <h6 class="mb-1 text-secondary">Unassigned</h6>
                                 }
                                 else
                                 {
@@ -155,7 +161,6 @@
     [Parameter] public bool IsGeneralCalendar { get; set; } = false;
     [Parameter] public bool IsCompact { get; set; } = false;
     [Parameter] public string ScheduleTypesLabel { get; set; } = "Schedules";
-    [Parameter] public string Title { get; set; } = "Schedules";
   
     private async Task PreviousDay()
     {
@@ -169,6 +174,17 @@
         SelectedDate = SelectedDate.AddDays(1);
         await SelectedDateChanged.InvokeAsync(SelectedDate);
         StateHasChanged();
+    }
+    
+    private async Task GoToToday()
+    {
+        SelectedDate = DateTime.Today;
+        await SelectedDateChanged.InvokeAsync(SelectedDate);
+    }
+
+    private bool IsToday()
+    {
+        return SelectedDate.Date == DateTime.Today;
     }
 
     private void EditSchedule(ScheduleEntry schedule)
