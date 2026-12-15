@@ -4,22 +4,25 @@
 @using FcmsPortal.Constants
 @using FcmsPortalUI.DTOs
 
-<div class="card mb-4">
-    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <h4 class="mb-0">@Title</h4>
-        <div>
-            <button class="btn btn-sm btn-light me-2" @onclick="PreviousMonth">
-                <i class="fa fa-chevron-left"></i>
-            </button>
-            <span class="text-white">@CurrentDate.ToString("MMMM yyyy")</span>
-            <button class="btn btn-sm btn-light ms-2" @onclick="NextMonth">
-                <i class="fa fa-chevron-right"></i>
-            </button>
+<div class="card fcms-tab-card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center py-1">
+        <button class="btn btn-sm btn-fcms" @onclick="PreviousMonth">
+            <i class="fa fa-arrow-left"></i>
+        </button>
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0">@CurrentDate.ToString("MMMM yyyy")</h5>
+            @if (!IsCurrentMonth())
+            {
+                <button class="btn btn-sm btn-outline-secondary ms-2" @onclick="GoToToday">Today</button>
+            }
         </div>
+        <button class="btn btn-sm btn-fcms" @onclick="NextMonth">
+            <i class="fa fa-arrow-right"></i>
+        </button>
     </div>
-    <div class="card-body">
+    <div class="card-body p-2">
         <div class="table-responsive">
-            <table class="table table-bordered calendar-table">
+            <table class="calendar-table w-100">
                 <thead>
                     <tr>
                         <th>Mon</th>
@@ -43,13 +46,15 @@
                                 var sessionsOnDay = isCurrentMonth ? GetSchedulesForDate(date) : new List<ScheduleEntry>();
                                 var classesOnDay = isCurrentMonth ? GetClassSchedulesForDate(date) : new List<ClassScheduleListItem>();
 
-                                <td class="@(!isCurrentMonth ? "bg-light" : "") @(IsToday(date) ? "bg-info-subtle" : "")"
-                                    @onclick="() => OnDateSelected.InvokeAsync(date)">
-                                    @if (isCurrentMonth)
-                                    {
-                                        <div class="d-flex justify-content-end">
-                                            <span class="badge bg-secondary">@displayDay</span>
-                                        </div>
+                                if (!isCurrentMonth)
+                                {
+                                    <td class="calendar-blank"></td>
+                                }
+                                else
+                                {
+                                    <td class="@(IsToday(date) ? "calendar-today" : "")"
+                                        @onclick="() => OnDateSelected.InvokeAsync(date)">
+                                        <div class="text-end fw-semibold small lh-1">@displayDay</div>
                                         @if (sessionsOnDay.Any() || classesOnDay.Any())
                                         {
                                             <div class="calendar-events">
@@ -60,34 +65,34 @@
 
                                                 @if (meetings.Any())
                                                 {
-                                                    <div class="calendar-event mb-1">
+                                                    <div class="calendar-event">
                                                         <div class="card bg-warning text-white px-1 py-0 small-badge">
-                                                            <small>@meetings.Count Meetings</small>
+                                                            <small>@Util.FormatCount(meetings.Count, "Meeting", "Meetings")</small>
                                                         </div>
                                                     </div>
                                                 }
 
                                                 @if (events.Any())
                                                 {
-                                                    <div class="calendar-event mb-1">
+                                                    <div class="calendar-event">
                                                         <div class="card bg-success text-white px-1 py-0 small-badge">
-                                                            <small>@events.Count Events</small>
+                                                            <small>@Util.FormatCount(events.Count, "Event", "Events")</small>
                                                         </div>
                                                     </div>
                                                 }
 
                                                 @if (classesOnDay.Any())
                                                 {
-                                                    <div class="calendar-event mb-1">
+                                                    <div class="calendar-event">
                                                         <div class="card bg-info text-white px-1 py-0 small-badge">
-                                                            <small>@classesOnDay.Count Classes</small>
+                                                            <small>@Util.FormatCount(classesOnDay.Count, "Class", "Classes")</small>
                                                         </div>
                                                     </div>
                                                 }
                                             </div>
                                         }
-                                    }
-                                </td>
+                                    </td>
+                                }
                             }
                         </tr>
                     }
@@ -103,7 +108,6 @@
     [Parameter] public Func<DateTime, List<ScheduleEntry>> GetSchedulesForDate { get; set; } = _ => new List<ScheduleEntry>();
     [Parameter] public EventCallback<DateTime> CurrentDateChanged { get; set; }
     [Parameter] public EventCallback<DateTime> OnDateSelected { get; set; }
-    [Parameter] public string Title { get; set; } = "Calendar";
 
     private int DaysInMonth => DateTime.DaysInMonth(CurrentDate.Year, CurrentDate.Month);
     private int FirstDayOfMonth
@@ -125,6 +129,17 @@
     {
         CurrentDate = CurrentDate.AddMonths(1);
         CurrentDateChanged.InvokeAsync(CurrentDate);
+    }
+
+    private void GoToToday()
+    {
+        CurrentDate = DateTime.Today;
+        CurrentDateChanged.InvokeAsync(CurrentDate);
+    }
+
+    private bool IsCurrentMonth()
+    {
+        return CurrentDate.Year == DateTime.Today.Year && CurrentDate.Month == DateTime.Today.Month;
     }
 
     private bool IsToday(DateTime date)

@@ -154,6 +154,11 @@ namespace FcmsPortalUI
             return System.IO.Path.GetExtension(fileName).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".gif";
         }
 
+        public static string FormatCount(int count, string singular, string plural)
+        {
+            return count == 1 ? $"1 {singular}" : $"{count} {plural}";
+        }
+
         public static string GetScheduleTitle(ScheduleEntry schedule)
         {
             if (!string.IsNullOrEmpty(schedule.Title))
