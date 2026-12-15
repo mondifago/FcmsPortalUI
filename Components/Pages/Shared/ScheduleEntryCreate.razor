@@ -4,114 +4,113 @@
 @using FcmsPortal.Constants
 @inject ValidationService ValidationService
 
-<div class="modal fade show" style="display: @(IsVisible ? "block" : "none");" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Create Schedule Entry</h5>
-                <button type="button" class="btn-close" @onclick="Close"></button>
-            </div>
+<div class="modal fade show @(IsVisible ? "d-block" : "d-none")" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content fcms-modal-panel">
             <div class="modal-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="modal-title fcms-picker-title mb-0">Add Schedule</h5>
+                    <button type="button" class="fcms-picker-close" @onclick="Close">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+
                 <EditForm EditContext="@editContext" OnSubmit="HandleSubmit">
                     <DataAnnotationsValidator />
                     <ValidationSummary />
 
                     <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="scheduleType" class="form-label">Schedule Type<span class="text-danger">*</span></label>
+                        <div class="col-md-6">
+                            <label for="scheduleType" class="form-label">Type</label>
                             <select id="scheduleType" class="form-select" @bind="scheduleType" @bind:after="OnScheduleTypeChanged">
                                 <option value="@ScheduleType.Event">Event</option>
                                 <option value="@ScheduleType.Meeting">Meeting</option>
                             </select>
                         </div>
-                    </div>
-
-                    <h4 class="mb-3">Schedule Details</h4>
-                    <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="title" class="form-label">Title<span class="text-danger">*</span></label>
+                            <label for="title" class="form-label">Title</label>
                             <InputText id="title" @bind-Value="scheduleEntry.Title" class="form-control" />
                             <ValidationMessage For="@(() => scheduleEntry.Title)" />
-                        </div>
-                        <div class="col-md-6">
-                            <label for="venue" class="form-label">Venue<span class="text-danger">*</span></label>
-                            <InputText id="venue" @bind-Value="scheduleEntry.Venue" class="form-control" />
-                            <ValidationMessage For="@(() => scheduleEntry.Venue)" />
                         </div>
                     </div>
 
                     @if (scheduleType == ScheduleType.Event)
                     {
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <label for="eventDetails" class="form-label">Event Details<span class="text-danger">*</span></label>
-                                <InputTextArea id="eventDetails" @bind-Value="scheduleEntry.Event" class="form-control" rows="3" />
-                                <ValidationMessage For="@(() => scheduleEntry.Event)" />
-                            </div>
+                        <div class="mb-3">
+                            <label for="eventDetails" class="form-label">Event Details</label>
+                            <InputTextArea id="eventDetails" @bind-Value="scheduleEntry.Event" class="form-control" rows="3" />
+                            <ValidationMessage For="@(() => scheduleEntry.Event)" />
                         </div>
                     }
 
                     @if (scheduleType == ScheduleType.Meeting)
                     {
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <label for="meetingDetails" class="form-label">Meeting Details<span class="text-danger">*</span></label>
-                                <InputTextArea id="meetingDetails" @bind-Value="scheduleEntry.Meeting" class="form-control" rows="3" />
-                                <ValidationMessage For="@(() => scheduleEntry.Meeting)" />
-                            </div>
+                        <div class="mb-3">
+                            <label for="meetingDetails" class="form-label">Meeting Details</label>
+                            <InputTextArea id="meetingDetails" @bind-Value="scheduleEntry.Meeting" class="form-control" rows="3" />
+                            <ValidationMessage For="@(() => scheduleEntry.Meeting)" />
                         </div>
                     }
 
                     <div class="row mb-3">
-                        <div class="col-md-4">
-                            <label for="date" class="form-label">Date<span class="text-danger">*</span></label>
+                        <div class="col-md-6">
+                            <label for="date" class="form-label">Date</label>
                             <InputDate id="date" @bind-Value="scheduleDate" class="form-control" readonly="@dateIsLocked" disabled="@dateIsLocked" />
                             <ValidationMessage For="@(() => scheduleDate)" />
                         </div>
-                        <div class="col-md-4">
-                            <label for="startTime" class="form-label">Start Time<span class="text-danger">*</span></label>
+                        <div class="col-md-6">
+                            <label for="startTime" class="form-label">Start Time</label>
                             <InputText id="startTime" @bind-Value="startTimeString" type="time" class="form-control" />
                         </div>
-                        <div class="col-md-4">
-                            <label for="duration" class="form-label">Duration (minutes)<span class="text-danger">*</span></label>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="duration" class="form-label">Duration (minutes)</label>
                             <InputNumber id="duration" @bind-Value="durationMinutes" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="venue" class="form-label">Venue</label>
+                            <InputText id="venue" @bind-Value="scheduleEntry.Venue" class="form-control" />
+                            <ValidationMessage For="@(() => scheduleEntry.Venue)" />
                         </div>
                     </div>
 
                     <div class="form-check mb-3">
                         <InputCheckbox id="isRecurring" @bind-Value="scheduleEntry.IsRecurring" class="form-check-input" />
-                        <label class="form-check-label" for="isRecurring">Recurring Schedule</label>
+                        <label class="form-check-label" for="isRecurring">Repeat</label>
                     </div>
 
                     @if (scheduleEntry.IsRecurring)
                     {
                         <div class="row mb-3">
                             <div class="col-md-4">
-                                <label for="recurrencePattern" class="form-label">Recurrence Pattern<span class="text-danger">*</span></label>
+                                <label for="recurrencePattern" class="form-label">Pattern</label>
                                 <InputSelect id="recurrencePattern" @bind-Value="scheduleEntry.RecurrencePattern" class="form-select">
-                                    <option value="">-- Select Pattern --</option>
-                                    @foreach (var pattern in Enum.GetValues(typeof(RecurrenceType)))
+                                    @foreach (var value in Enum.GetValues<RecurrenceType>())
                                     {
-                                        <option value="@pattern">@pattern</option>
+                                        <option value="@value">@value</option>
                                     }
                                 </InputSelect>
                             </div>
                             <div class="col-md-4">
-                                <label for="recurrenceInterval" class="form-label">Interval<span class="text-danger">*</span></label>
+                                <label for="recurrenceInterval" class="form-label">Interval</label>
                                 <InputNumber id="recurrenceInterval" @bind-Value="scheduleEntry.RecurrenceInterval" class="form-control" min="1" />
                             </div>
                             <div class="col-md-4">
-                                <label for="endDate" class="form-label">End Date<span class="text-danger">*</span></label>
+                                <label for="endDate" class="form-label">Until</label>
                                 <InputDate id="endDate" @bind-Value="scheduleEntry.EndDate" class="form-control" />
                             </div>
                         </div>
                     }
 
-                    <div class="d-flex gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary">Create Schedule</button>
-                        <button type="button" class="btn btn-secondary" @onclick="Close">Cancel</button>
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="button" class="btn btn-secondary me-2" @onclick="Close">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </EditForm>
+
             </div>
         </div>
     </div>
@@ -176,6 +175,7 @@
             Duration = TimeSpan.FromMinutes(FcmsConstants.DEFAULT_CLASS_DURATION_MINUTES),
             IsRecurring = false,
             RecurrenceInterval = 1,
+            RecurrencePattern = RecurrenceType.Weekly,
             EndDate = DateTime.Today.AddMonths(FcmsConstants.DEFAULT_RECURRENCE_END_MONTHS),
             Venue = ""
         };
