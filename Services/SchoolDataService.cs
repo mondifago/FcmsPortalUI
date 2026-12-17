@@ -550,15 +550,62 @@ namespace FcmsPortalUI.Services
         #region Learning Paths
         public LearningPath AddLearningPath(LearningPath learningPath)
         {
-            var school = _context.School.FirstOrDefault();
+            using var context = _contextFactory.CreateDbContext();
+
+            var school = context.School.FirstOrDefault();
             if (school == null)
                 throw new InvalidOperationException("No school found. Cannot add learning path without a school.");
 
+            CarryOverClassSchedules(context, learningPath);
+
             learningPath.SchoolId = school.Id;
             learningPath.School = school;
-            _context.LearningPaths.Add(learningPath);
-            _context.SaveChanges();
+            context.LearningPaths.Add(learningPath);
+            context.SaveChanges();
             return learningPath;
+        }
+
+        private static void CarryOverClassSchedules(FcmsPortalUIContext context, LearningPath learningPath)
+        {
+            var toPeriod = context.AcademicPeriods
+                .AsNoTracking()
+                .FirstOrDefault(ap => ap.Id == learningPath.AcademicPeriodId);
+
+            if (toPeriod == null)
+                return;
+
+            var firstWeekStart = LogicMethods.GetWeekStart(toPeriod.SemesterStartDate);
+            var shells = context.ClassSchedules
+                .Where(cs => cs.ClassLevel == learningPath.ClassLevel &&
+                             cs.Semester == toPeriod.Semester &&
+                             cs.DateTime < firstWeekStart)
+                .ToList();
+
+            if (shells.Count == 0)
+                return;
+
+            var earlierPeriods = context.AcademicPeriods
+                .AsNoTracking()
+                .Where(ap => ap.Semester == toPeriod.Semester && ap.SemesterStartDate < toPeriod.SemesterStartDate)
+                .ToList();
+
+            var moves = new List<(ClassSchedule shell, AcademicPeriod fromPeriod)>();
+            foreach (var shell in shells)
+            {
+                var fromPeriod = LogicMethods.GetCarryOverSourcePeriod(shell.DateTime, toPeriod, earlierPeriods);
+                if (fromPeriod != null)
+                    moves.Add((shell, fromPeriod));
+            }
+
+            if (moves.Count == 0)
+                return;
+
+            var breakError = LogicMethods.GetCarryOverBreakError(moves.Select(move => move.fromPeriod).Prepend(toPeriod));
+            if (breakError != null)
+                throw new BusinessRuleException(breakError);
+
+            foreach (var (shell, fromPeriod) in moves)
+                shell.DateTime = LogicMethods.RedateToPeriod(shell.DateTime, fromPeriod, toPeriod);
         }
 
         public int? GetLearningPathIdForPeriod(ClassLevel classLevel, int academicPeriodId)

@@ -5,6 +5,7 @@
 @using FcmsPortalUI.Services
 @using FcmsPortal
 @using FcmsPortal.Constants
+@using FcmsPortalUI.Components.Pages.Shared
 
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = "Developer, Principal, Admin, Teacher")]
@@ -20,8 +21,16 @@
     </div>
 </div>
 
+
+<ErrorDisplayModal IsVisible="showErrorModal"
+                   Title="Cannot Create Learning Path"
+                   Message="@errorMessage"
+                   OnClose="CloseErrorModal" />
+
 @code {
     private LearningPath learningPath = new LearningPath();
+    private bool showErrorModal = false;
+    private string errorMessage = "";
 
     protected override void OnInitialized()
     {
@@ -63,12 +72,26 @@
 
     private void HandleValidSubmit(LearningPath submittedLearningPath)
     {
-        SchoolDataService.AddLearningPath(submittedLearningPath);
-        NavigateToList();
+        try
+        {
+            SchoolDataService.AddLearningPath(submittedLearningPath);
+            NavigateToList();
+        }
+        catch (BusinessRuleException ex)
+        {
+            errorMessage = ex.Message;
+            showErrorModal = true;
+        }
     }
 
     private void NavigateToList()
     {
         NavigationManager.NavigateTo("/classes");
+    }
+    
+    private void CloseErrorModal()
+    {
+        showErrorModal = false;
+        errorMessage = "";
     }
 }
