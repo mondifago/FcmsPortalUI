@@ -8,6 +8,7 @@
 @using FcmsPortal.Constants
 @using FcmsPortal
 @using Microsoft.AspNetCore.Components.Forms
+@using FcmsPortalUI.Components.Pages.Shared
 
 <div class="container mt-5">
     <div class="row justify-content-center">
@@ -165,6 +166,18 @@
 
                                     <div class="row">
                                         <div class="col-md-6 mb-3">
+                                            <label class="form-label">Mid-term Break Start</label>
+                                            <input type="date" @bind="midTermBreakStart" class="form-control" />
+                                        </div>
+
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Mid-term Break End</label>
+                                            <input type="date" @bind="midTermBreakEnd" class="form-control" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
                                             <label class="form-label">Exams Start Date <span class="text-muted">(Optional)</span></label>
                                             <input type="date" @bind="examsStartDate" class="form-control" />
                                             <small class="text-muted">Leave blank if not yet determined</small>
@@ -204,6 +217,12 @@
     </div>
 </div>
 
+
+<ErrorDisplayModal IsVisible="showErrorModal"
+                   Title="Operation Error"
+                   Message="@errorMessage"
+                   OnClose="CloseErrorModal" />
+
 @code {
     private FcmsPortal.Models.School? school;
     private string logoUrl = "";
@@ -215,6 +234,10 @@
     private DateTime semesterStartDate = DateTime.Now;
     private DateTime semesterEndDate = DateTime.Now.AddMonths(3);
     private DateTime? examsStartDate = null;
+    private DateTime? midTermBreakStart = null;
+    private DateTime? midTermBreakEnd = null;
+    private bool showErrorModal = false;
+    private string errorMessage = "";
 
     protected override void OnInitialized()
     {
@@ -288,19 +311,29 @@
         {
             if (school != null)
             {
-                isCreating = true;
-                StateHasChanged();
-                school.LogoUrl = logoUrl;
-                var createdSchool = SchoolDataService.AddSchool(school);
-
                 var academicPeriod = new AcademicPeriod
                 {
                     AcademicYearStart = new DateTime(academicYearStartYear, FcmsConstants.SEMESTER_1_STARTMONTH, FcmsConstants.SEMESTER_1_STARTDAY),
                     Semester = selectedSemester,
                     SemesterStartDate = semesterStartDate,
                     SemesterEndDate = semesterEndDate,
-                    ExamsStartDate = examsStartDate
+                    ExamsStartDate = examsStartDate,
+                    MidTermBreakStart = midTermBreakStart,
+                    MidTermBreakEnd = midTermBreakEnd
                 };
+
+                var dateError = LogicMethods.GetAcademicPeriodDateError(academicPeriod);
+                if (dateError != null)
+                {
+                    errorMessage = dateError;
+                    showErrorModal = true;
+                    return;
+                }
+
+                isCreating = true;
+                StateHasChanged();
+                school.LogoUrl = logoUrl;
+                var createdSchool = SchoolDataService.AddSchool(school);
 
                 SchoolDataService.SetSchoolAcademicPeriod(academicPeriod);
                 ShowSuccessAndNavigate();
@@ -325,6 +358,12 @@
     private void ShowSuccessAndNavigate()
     {
         NavigationManager.NavigateTo("/", true);
+    }
+    
+    private void CloseErrorModal()
+    {
+        showErrorModal = false;
+        errorMessage = "";
     }
 
     private void Cancel()

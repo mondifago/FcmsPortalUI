@@ -196,6 +196,18 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
+                            <label class="form-label">Mid-term Break Start</label>
+                            <input type="date" @bind="midTermBreakStart" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mid-term Break End</label>
+                            <input type="date" @bind="midTermBreakEnd" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
                             <label class="form-label">Exams Start Date <span class="text-muted">(Optional)</span></label>
                             <input type="date" @bind="examsStartDate" class="form-control" />
                             <small class="text-muted">Leave blank if not yet determined</small>
@@ -219,10 +231,11 @@
                             <table class="table table-sm table-bordered">
                                 <thead class="table-light">
                                     <tr>
-                                        <th style="width: 30%;">Period</th>
-                                        <th style="width: 20%;">Term Start</th>
-                                        <th style="width: 20%;">Term End</th>
-                                        <th style="width: 20%;">Exams Start</th>
+                                        <th style="width: 26%;">Period</th>
+                                        <th style="width: 14%;">Term Start</th>
+                                        <th style="width: 14%;">Term End</th>
+                                        <th style="width: 22%;">Mid-term Break</th>
+                                        <th style="width: 14%;">Exams Start</th>
                                         <th style="width: 10%;">Status</th>
                                     </tr>
                                 </thead>
@@ -233,6 +246,16 @@
                                             <td>@period.DisplayName</td>
                                             <td>@period.SemesterStartDate.ToString("MMM dd, yyyy")</td>
                                             <td>@period.SemesterEndDate.ToString("MMM dd, yyyy")</td>
+                                            <td>
+                                                @if (period.MidTermBreakStart.HasValue && period.MidTermBreakEnd.HasValue)
+                                                {
+                                                    @($"{period.MidTermBreakStart.Value:MMM dd} - {period.MidTermBreakEnd.Value:MMM dd, yyyy}")
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Not set</span>
+                                                }
+                                            </td>
                                             <td>
                                                 @if (period.ExamsStartDate.HasValue)
                                                 {
@@ -515,6 +538,8 @@
                     <p>
                         <strong>@academicYearStartYear-@(academicYearStartYear + 1) @selectedSemester.ToTermDisplay()</strong><br />
                         @semesterStartDate.ToString("MMM dd, yyyy") &ndash; @semesterEndDate.ToString("MMM dd, yyyy")
+                        <br />
+                        Mid-term break: @(midTermBreakStart?.ToString("MMM dd")) &ndash; @(midTermBreakEnd?.ToString("MMM dd, yyyy"))
                     </p>
 
                     @if (matchingPeriod == null)
@@ -584,6 +609,8 @@
     private DateTime semesterStartDate = DateTime.Now;
     private DateTime semesterEndDate = DateTime.Now.AddMonths(3);
     private DateTime? examsStartDate = null;
+    private DateTime? midTermBreakStart = null;
+    private DateTime? midTermBreakEnd = null;
     private bool showPeriodConfirm = false;
    
     private const string TabSchoolDetails = "schooldetails";
@@ -608,7 +635,7 @@
 
         currentAcademicPeriod = SchoolDataService.GetCurrentAcademicPeriod();
 
-        var (year, semester, startDate, endDate, examDate) =
+        var (year, semester, startDate, endDate, examDate, breakStart, breakEnd) =
             LogicMethods.GetAcademicPeriodFormDefaults(currentAcademicPeriod);
 
         academicYearStartYear = year;
@@ -616,6 +643,8 @@
         semesterStartDate = startDate;
         semesterEndDate = endDate;
         examsStartDate = examDate;
+        midTermBreakStart = breakStart;
+        midTermBreakEnd = breakEnd;
 
         LoadAnnouncements();
         LoadQuotes();
@@ -646,14 +675,7 @@
     {
         try
         {
-            var newPeriod = new AcademicPeriod
-            {
-                AcademicYearStart = new DateTime(academicYearStartYear, FcmsConstants.SEMESTER_1_STARTMONTH, FcmsConstants.SEMESTER_1_STARTDAY),
-                Semester = selectedSemester,
-                SemesterStartDate = semesterStartDate,
-                SemesterEndDate = semesterEndDate,
-                ExamsStartDate = examsStartDate
-            };
+            var newPeriod = BuildAcademicPeriod();
 
             SchoolDataService.SetSchoolAcademicPeriod(newPeriod);
             LoadAcademicPeriods();
@@ -872,6 +894,14 @@
 
     private void PreparePeriodConfirmation()
     {
+        var dateError = LogicMethods.GetAcademicPeriodDateError(BuildAcademicPeriod());
+        if (dateError != null)
+        {
+            errorMessage = dateError;
+            showErrorModal = true;
+            return;
+        }
+
         matchingPeriod = SchoolDataService.GetAcademicPeriodByYearAndSemester(academicYearStartYear, selectedSemester);
         showPeriodConfirm = true;
     }
@@ -880,5 +910,19 @@
     {
         showPeriodConfirm = false;
         SetAcademicPeriod();
+    }
+    
+    private AcademicPeriod BuildAcademicPeriod()
+    {
+        return new AcademicPeriod
+        {
+            AcademicYearStart = new DateTime(academicYearStartYear, FcmsConstants.SEMESTER_1_STARTMONTH, FcmsConstants.SEMESTER_1_STARTDAY),
+            Semester = selectedSemester,
+            SemesterStartDate = semesterStartDate,
+            SemesterEndDate = semesterEndDate,
+            ExamsStartDate = examsStartDate,
+            MidTermBreakStart = midTermBreakStart,
+            MidTermBreakEnd = midTermBreakEnd
+        };
     }
 }

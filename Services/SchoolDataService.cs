@@ -3463,13 +3463,9 @@ namespace FcmsPortalUI.Services
         #region Academic Period Management
         public void SetSchoolAcademicPeriod(AcademicPeriod academicPeriod)
         {
-            if (academicPeriod.SemesterStartDate >= academicPeriod.SemesterEndDate)
-                throw new BusinessRuleException("Semester start date must be before semester end date.");
-
-            if (academicPeriod.ExamsStartDate.HasValue &&
-                (academicPeriod.ExamsStartDate < academicPeriod.SemesterStartDate ||
-                 academicPeriod.ExamsStartDate > academicPeriod.SemesterEndDate))
-                throw new BusinessRuleException("Exams start date must fall within the semester dates.");
+            var dateError = LogicMethods.GetAcademicPeriodDateError(academicPeriod);
+            if (dateError != null)
+                throw new BusinessRuleException(dateError);
 
             using var context = _contextFactory.CreateDbContext();
 
@@ -3491,6 +3487,8 @@ namespace FcmsPortalUI.Services
                 existingPeriod.SemesterStartDate = academicPeriod.SemesterStartDate;
                 existingPeriod.SemesterEndDate = academicPeriod.SemesterEndDate;
                 existingPeriod.ExamsStartDate = academicPeriod.ExamsStartDate;
+                existingPeriod.MidTermBreakStart = academicPeriod.MidTermBreakStart;
+                existingPeriod.MidTermBreakEnd = academicPeriod.MidTermBreakEnd;
                 school.CurrentAcademicPeriodId = existingPeriod.Id;
             }
 
