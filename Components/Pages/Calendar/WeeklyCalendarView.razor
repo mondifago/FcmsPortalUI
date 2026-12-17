@@ -65,19 +65,29 @@
                                     }
                                     @foreach (var classSchedule in classesInSlot)
                                     {
+                                        var issuesText = classSchedule.DateIssues.Any() ? Util.GetDateIssuesText(classSchedule.DateIssues) : null;
+
                                         if (classSchedule.ClassSessionId == null)
                                         {
-                                            <div class="calendar-event-weekly bg-secondary text-white">
+                                            <div class="calendar-event-weekly @Util.GetClassScheduleColor(classSchedule) text-white" title="@issuesText">
                                                 <div class="small text-truncate">
+                                                    @if (issuesText != null)
+                                                    {
+                                                        <i class="fa fa-exclamation-triangle me-1"></i>
+                                                    }
                                                     @classSchedule.DateTime.ToString("h:mm") - Unassigned
                                                 </div>
                                             </div>
                                         }
                                         else
                                         {
-                                            <div class="calendar-event-weekly bg-info text-white" role="button"
+                                            <div class="calendar-event-weekly @Util.GetClassScheduleColor(classSchedule) text-white" role="button" title="@issuesText"
                                                  @onclick="() => OnClassScheduleClicked.InvokeAsync(classSchedule)">
                                                 <div class="small text-truncate">
+                                                    @if (issuesText != null)
+                                                    {
+                                                        <i class="fa fa-exclamation-triangle me-1"></i>
+                                                    }
                                                     @classSchedule.DateTime.ToString("h:mm") - @Util.GetCourseCode(classSchedule.Course) · @classSchedule.Topic
                                                 </div>
                                             </div>

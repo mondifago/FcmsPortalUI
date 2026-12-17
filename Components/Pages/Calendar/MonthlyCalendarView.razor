@@ -61,6 +61,7 @@
                                                 @{
                                                     var events = sessionsOnDay.Where(s => !string.IsNullOrEmpty(s.Event)).ToList();
                                                     var meetings = sessionsOnDay.Where(s => !string.IsNullOrEmpty(s.Meeting)).ToList();
+                                                    var flaggedClasses = classesOnDay.Count(c => c.DateIssues.Any());
                                                 }
 
                                                 @if (meetings.Any())
@@ -86,6 +87,15 @@
                                                     <div class="calendar-event">
                                                         <div class="card bg-info text-white px-1 py-0 small-badge">
                                                             <small>@Util.FormatCount(classesOnDay.Count, "Class", "Classes")</small>
+                                                        </div>
+                                                    </div>
+                                                }
+                                                
+                                                @if (flaggedClasses > 0)
+                                                {
+                                                    <div class="calendar-event">
+                                                        <div class="card bg-danger text-white px-1 py-0 small-badge">
+                                                            <small><i class="fa fa-exclamation-triangle me-1"></i>@flaggedClasses flagged</small>
                                                         </div>
                                                     </div>
                                                 }

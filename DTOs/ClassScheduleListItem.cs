@@ -17,5 +17,6 @@ namespace FcmsPortalUI.DTOs
         public string Topic { get; set; } = string.Empty;
         public string? TeacherName { get; set; }
         public DateTime? ClosedAt { get; set; }
+        public List<ScheduleDateIssue> DateIssues { get; set; } = new();
     }
 }

@@ -179,6 +179,15 @@ namespace FcmsPortalUI
             return "bg-primary";
         }
 
+        public static string GetClassScheduleColor(ClassScheduleListItem classSchedule)
+        {
+            if (classSchedule.DateIssues.Any())
+                return "bg-danger";
+            if (classSchedule.ClassSessionId == null)
+                return "bg-secondary";
+            return "bg-info";
+        }
+
         public static string GetScheduleTypeIcon(ScheduleEntry schedule)
         {
             if (!string.IsNullOrEmpty(schedule.Meeting))
@@ -385,6 +394,25 @@ namespace FcmsPortalUI
                 EducationLevel.None => "",
                 _ => educationLevel.ToString()
             };
+        }
+
+        public static string ToDisplayName(this ScheduleDateIssue issue)
+        {
+            return issue switch
+            {
+                ScheduleDateIssue.Weekend => "Weekend",
+                ScheduleDateIssue.BeforeTermStart => "Before term starts",
+                ScheduleDateIssue.AfterTermEnd => "After term ends",
+                ScheduleDateIssue.DuringExams => "During exams",
+                ScheduleDateIssue.InMidTermBreak => "Mid-term break",
+                ScheduleDateIssue.PublicHoliday => "Public holiday",
+                _ => issue.ToString()
+            };
+        }
+
+        public static string GetDateIssuesText(List<ScheduleDateIssue> issues)
+        {
+            return string.Join(" · ", issues.Select(issue => issue.ToDisplayName()));
         }
 
         public static string GetClassSessionCode(ClassLevel classLevel, Semester semester, string course, int sessionNumber)

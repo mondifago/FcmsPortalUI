@@ -1083,7 +1083,7 @@ namespace FcmsPortalUI.Services
 
             await using var context = await _contextFactory.CreateDbContextAsync();
 
-            return await context.ClassSchedules
+            var schedules = await context.ClassSchedules
                 .AsNoTracking()
                 .Where(sched => sched.ClassLevel == classLevel &&
                                 sched.DateTime >= start &&
@@ -1091,6 +1091,8 @@ namespace FcmsPortalUI.Services
                 .OrderBy(sched => sched.DateTime)
                 .Select(ToClassScheduleListItem(context, currentPeriodId))
                 .ToListAsync();
+
+            return AddDateIssues(schedules);
         }
 
         private static Expression<Func<ClassSchedule, ClassScheduleListItem>> ToClassScheduleListItem(FcmsPortalUIContext context, int? currentPeriodId)
@@ -1117,6 +1119,18 @@ namespace FcmsPortalUI.Services
                     ? null
                     : sched.ClassSession.Teacher.Person.FirstName + " " + sched.ClassSession.Teacher.Person.LastName
             };
+        }
+
+        private List<ClassScheduleListItem> AddDateIssues(List<ClassScheduleListItem> schedules)
+        {
+            var currentPeriod = GetCurrentAcademicPeriod();
+            if (currentPeriod == null)
+                return schedules;
+
+            foreach (var schedule in schedules.Where(s => s.Semester == currentPeriod.Semester))
+                schedule.DateIssues = LogicMethods.GetScheduleDateIssues(schedule.DateTime, currentPeriod, Enumerable.Empty<DateTime>());
+
+            return schedules;
         }
 
         public ClassSchedule? GetClassScheduleByClassSessionId(int classSessionId)

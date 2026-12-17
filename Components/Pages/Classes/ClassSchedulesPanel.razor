@@ -59,7 +59,15 @@ else
                             @foreach (var schedule in schedules)
                             {
                                 <tr @key="schedule.Id">
-                                    <td>@schedule.DateTime.ToString("ddd, MMM d")</td>
+                                    <td>
+                                        @schedule.DateTime.ToString("ddd, MMM d")
+                                        @if (schedule.DateIssues.Any())
+                                        {
+                                            <small class="text-danger d-block text-nowrap">
+                                                <i class="fa fa-exclamation-triangle me-1"></i>@Util.GetDateIssuesText(schedule.DateIssues)
+                                            </small>
+                                        }
+                                    </td>
                                     <td>@schedule.DateTime.ToString("h:mm tt") - @schedule.DateTime.Add(schedule.Duration).ToString("h:mm tt")</td>
                                     <td>
                                         @if (string.IsNullOrEmpty(schedule.TeacherName))

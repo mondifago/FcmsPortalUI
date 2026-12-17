@@ -126,6 +126,12 @@
                                         </small>
                                     }
                                 </p>
+                                @if (classSchedule.DateIssues.Any())
+                                {
+                                    <small class="text-danger d-block">
+                                        <i class="fa fa-exclamation-triangle me-1"></i>@Util.GetDateIssuesText(classSchedule.DateIssues)
+                                    </small>
+                                }
                             </div>
                             @if (classSchedule.ClassSessionId != null)
                             {
