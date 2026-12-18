@@ -189,7 +189,7 @@ else
         currentUserId = await PermissionService.GetCurrentUserIdAsync();
         currentUser = await PermissionService.GetCurrentPersonAsync();
 
-        canManageLearningPaths = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin", "Teacher");
+        canManageLearningPaths = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin");
 
         scopedQuery = SchoolDataService.GetLearningPathsForList();
 

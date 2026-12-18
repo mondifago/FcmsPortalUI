@@ -6,7 +6,7 @@
 @using FcmsPortalUI.Services
 
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Developer, Principal, Admin, Teacher")]
+@attribute [Authorize(Roles = FcmsConstants.ROLES_ADMIN_AND_UP)]
 
 <h3>Edit Learning Path</h3>
 
