@@ -3566,6 +3566,11 @@ namespace FcmsPortalUI.Services
             }
             else
             {
+                if (school.CurrentAcademicPeriodId == existingPeriod.Id)
+                {
+                    foreach (var (shell, newDate) in PlanLessonMoves(context, existingPeriod, academicPeriod))
+                        shell.DateTime = newDate;
+                }
                 existingPeriod.SemesterStartDate = academicPeriod.SemesterStartDate;
                 existingPeriod.SemesterEndDate = academicPeriod.SemesterEndDate;
                 existingPeriod.ExamsStartDate = academicPeriod.ExamsStartDate;
@@ -3579,6 +3584,44 @@ namespace FcmsPortalUI.Services
             InvalidateAcademicPeriodCache();
         }
 
+        public (int Lessons, int Classes, int Flagged) GetLessonMovesForPeriodChange(AcademicPeriod academicPeriod)
+        {
+            var currentPeriod = GetCurrentAcademicPeriod();
+            if (currentPeriod == null ||
+                currentPeriod.AcademicYearStart.Year != academicPeriod.AcademicYearStart.Year ||
+                currentPeriod.Semester != academicPeriod.Semester)
+                return (0, 0, 0);
+
+            using var context = _contextFactory.CreateDbContext();
+
+            var moves = PlanLessonMoves(context, currentPeriod, academicPeriod);
+            var holidayDates = GetPublicHolidayDates(academicPeriod.SemesterStartDate, academicPeriod.SemesterEndDate);
+
+            return (moves.Count,
+                moves.Select(move => move.Shell.ClassLevel).Distinct().Count(),
+                moves.Count(move => LogicMethods.GetScheduleDateIssues(move.NewDate, academicPeriod, holidayDates).Any()));
+        }
+
+        private static List<(ClassSchedule Shell, DateTime NewDate)> PlanLessonMoves(FcmsPortalUIContext context, AcademicPeriod oldPeriod, AcademicPeriod newPeriod)
+        {
+            var today = DateTime.Today;
+            var firstWeekStart = LogicMethods.GetWeekStart(oldPeriod.SemesterStartDate);
+            var from = today > firstWeekStart ? today : firstWeekStart;
+
+            var shells = context.ClassSchedules
+                .Where(cs => cs.Semester == oldPeriod.Semester && cs.DateTime >= from)
+                .ToList();
+
+            var moves = new List<(ClassSchedule Shell, DateTime NewDate)>();
+            foreach (var shell in shells)
+            {
+                var newDate = LogicMethods.GetRedatedLessonDate(shell.DateTime, oldPeriod, newPeriod, today);
+                if (newDate != null)
+                    moves.Add((shell, newDate.Value));
+            }
+
+            return moves;
+        }
         private void InvalidateAcademicPeriodCache()
         {
             Interlocked.Increment(ref _academicPeriodVersion);

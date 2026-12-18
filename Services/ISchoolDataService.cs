@@ -230,6 +230,7 @@ namespace FcmsPortalUI.Services
         void SetSchoolAcademicPeriod(AcademicPeriod academicPeriod);
         AcademicPeriod? GetAcademicPeriodByYearAndSemester(int academicYearStartYear, Semester semester);
         List<AcademicPeriod> GetAllAcademicPeriods();
+        (int Lessons, int Classes, int Flagged) GetLessonMovesForPeriodChange(AcademicPeriod academicPeriod);
         #endregion
 
         #region Public Holidays

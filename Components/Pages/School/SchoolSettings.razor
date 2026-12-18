@@ -679,6 +679,15 @@
                                 Its dates will be updated, and the change will apply everywhere
                                 the current period is used.
                             </p>
+
+                            @if (lessonMoves.Lessons > 0)
+                            {
+                                <div class="alert alert-info">
+                                    <i class="fa fa-calendar-check me-1"></i>
+                                    To fit the new dates, this will move <strong>@Util.FormatCount(lessonMoves.Lessons, "lesson", "lessons") in @Util.FormatCount(lessonMoves.Classes, "class", "classes")</strong>, from today on.
+                                    @(lessonMoves.Flagged == 0 ? "None of them will land on a bad date." : $"{lessonMoves.Flagged} of them will land on a bad date and show red on the calendar.")
+                                </div>
+                            }
                         }
                         else
                         {
@@ -727,6 +736,7 @@
 
     private AcademicPeriod? currentAcademicPeriod;
     private AcademicPeriod? matchingPeriod;
+    private (int Lessons, int Classes, int Flagged) lessonMoves;
     private List<AcademicPeriod> allAcademicPeriods = new();
     private int academicYearStartYear = DateTime.Now.Year;
     private Semester selectedSemester = Semester.First;
@@ -1118,6 +1128,7 @@
         }
 
         matchingPeriod = SchoolDataService.GetAcademicPeriodByYearAndSemester(academicYearStartYear, selectedSemester);
+        lessonMoves = SchoolDataService.GetLessonMovesForPeriodChange(BuildAcademicPeriod());
         showPeriodConfirm = true;
     }
 
