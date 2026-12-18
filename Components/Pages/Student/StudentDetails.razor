@@ -1,4 +1,5 @@
 ﻿@page "/students/details/{Id:int}"
+@attribute [Authorize(Roles = FcmsConstants.ROLES_EMPLOYEES)]
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
 @using FcmsPortal
