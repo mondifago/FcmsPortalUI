@@ -232,6 +232,14 @@ namespace FcmsPortalUI.Services
         List<AcademicPeriod> GetAllAcademicPeriods();
         #endregion
 
+        #region Public Holidays
+        List<PublicHoliday> GetPublicHolidaysFrom(DateTime from);
+        void AddPublicHoliday(PublicHoliday holiday);
+        void UpdatePublicHoliday(PublicHoliday holiday);
+        void ConfirmPublicHoliday(int holidayId);
+        void DeletePublicHoliday(int holidayId);
+        #endregion
+
         #region Account Management
         void ActivatePerson(Person person);
         void DeactivatePerson(Person person);

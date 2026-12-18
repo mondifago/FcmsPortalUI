@@ -39,6 +39,7 @@ namespace FcmsPortalUI.Data
         public DbSet<Quote> Quotes { get; set; }
         public DbSet<Announcement> Announcements { get; set; }
         public DbSet<AcademicPeriod> AcademicPeriods { get; set; }
+        public DbSet<PublicHoliday> PublicHolidays { get; set; }
         public DbSet<ArchivedLearningPathPayment> ArchivedLearningPathPayments { get; set; }
         public DbSet<ArchivedSchoolPaymentSummary> ArchivedSchoolPaymentSummaries { get; set; }
         public DbSet<ArchivedLearningPathGrade> ArchivedLearningPathGrades { get; set; }

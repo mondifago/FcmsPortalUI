@@ -217,6 +217,24 @@ namespace FcmsPortalUI
             return "badge bg-danger";
         }
 
+        public static string GetPublicHolidayStatusBadgeClass(PublicHolidayStatus status)
+        {
+            if (status == PublicHolidayStatus.Estimated)
+                return "badge bg-warning text-dark";
+            if (status == PublicHolidayStatus.Added)
+                return "badge bg-info";
+            return "badge bg-success";
+        }
+
+        public static string GetPublicHolidayDatesText(PublicHoliday holiday)
+        {
+            if (holiday.StartDate.Date == holiday.EndDate.Date)
+                return holiday.StartDate.ToString("ddd, MMM dd, yyyy");
+            if (holiday.StartDate.Year != holiday.EndDate.Year)
+                return $"{holiday.StartDate:ddd, MMM dd, yyyy} – {holiday.EndDate:ddd, MMM dd, yyyy}";
+            return $"{holiday.StartDate:ddd, MMM dd} – {holiday.EndDate:ddd, MMM dd, yyyy}";
+        }
+
         public static string GetPromotionStatusForArchive(LearningPath learningPath, bool isPromoted)
         {
             if (!isPromoted)

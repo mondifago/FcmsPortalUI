@@ -32,6 +32,12 @@
                 </button>
             </li>
             <li class="nav-item">
+                <button class="nav-link @(activeTab == TabPublicHolidays ? "active" : "")"
+                        @onclick="() => activeTab = TabPublicHolidays">
+                    <i class="fa fa-calendar-times me-2"></i>Public Holidays
+                </button>
+            </li>
+            <li class="nav-item">
                 <button class="nav-link @(activeTab == TabAnnouncement ? "active" : "")"
                         @onclick="() => activeTab = TabAnnouncement">
                     <i class="fa fa-bullhorn me-2"></i>Announcement
@@ -290,6 +296,124 @@
                     }
                 </div>
             </div> 
+        }
+
+        @if (activeTab == TabPublicHolidays)
+        {
+            <div class="card fcms-tab-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h5 class="mb-0">Public Holidays</h5>
+                    @if (currentAcademicPeriod != null)
+                    {
+                        <small>From @currentAcademicPeriod.DisplayName (@currentAcademicPeriod.SemesterStartDate.ToString("MMM dd, yyyy")) onward</small>
+                    }
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fa fa-info-circle me-2"></i>National holidays are filled in when you set a new term. Muslim holidays are
+                        estimates until the government announces them: confirm or change them then. Add anything else that closes the school.
+                    </div>
+
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label">Holiday<span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" maxlength="50" @bind="newHolidayName" placeholder="e.g. State work-free day" />
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label">Start Date<span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" @bind="newHolidayStart" />
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label">End Date <span class="text-muted">(if more than a day)</span></label>
+                                    <input type="date" class="form-control" @bind="newHolidayEnd" />
+                                </div>
+                                <div class="col-md-2 mb-2 d-flex align-items-end">
+                                    <button type="button" class="btn btn-success w-100" @onclick="AddPublicHoliday">
+                                        <i class="fa fa-plus me-1"></i>Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (publicHolidays.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-1">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 32%;">Date</th>
+                                        <th style="width: 36%;">Holiday</th>
+                                        <th style="width: 14%;">Status</th>
+                                        <th style="width: 18%;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var holiday in publicHolidays)
+                                    {
+                                        @if (editingHolidayId == holiday.Id)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex gap-1">
+                                                        <input type="date" class="form-control form-control-sm" @bind="editingHoliday.StartDate" />
+                                                        <input type="date" class="form-control form-control-sm" @bind="editingHoliday.EndDate" />
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control form-control-sm" maxlength="50" @bind="editingHoliday.Name" />
+                                                </td>
+                                                <td><span class="@Util.GetPublicHolidayStatusBadgeClass(holiday.Status)">@holiday.Status</span></td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary me-1" @onclick="SavePublicHoliday">
+                                                        <i class="fa fa-save"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-secondary" @onclick="CancelEditPublicHoliday">
+                                                        <i class="fa fa-times"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td>@Util.GetPublicHolidayDatesText(holiday)</td>
+                                                <td>@holiday.Name</td>
+                                                <td><span class="@Util.GetPublicHolidayStatusBadgeClass(holiday.Status)">@holiday.Status</span></td>
+                                                <td>
+                                                    @if (holiday.Status == PublicHolidayStatus.Estimated)
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-success me-1" title="Confirm" @onclick="() => ConfirmPublicHoliday(holiday.Id)">
+                                                            <i class="fa fa-check"></i>
+                                                        </button>
+                                                    }
+                                                    <button type="button" class="btn btn-sm btn-warning me-1" @onclick="() => EditPublicHoliday(holiday)">
+                                                        <i class="fa fa-edit"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeletePublicHoliday(holiday.Id)">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fa fa-lightbulb me-1"></i>When a holiday falls on a Saturday or Sunday, the government sometimes declares the Monday. Add it here when that happens.
+                        </small>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="fa fa-info-circle me-2"></i>No public holidays from this term onward yet.
+                        </div>
+                    }
+                </div>
+            </div>
         }
 
         @if (activeTab == TabAnnouncement)
@@ -613,8 +737,16 @@
     private DateTime? midTermBreakEnd = null;
     private bool showPeriodConfirm = false;
    
+    private List<PublicHoliday> publicHolidays = new();
+    private string newHolidayName = "";
+    private DateTime? newHolidayStart = null;
+    private DateTime? newHolidayEnd = null;
+    private PublicHoliday editingHoliday = new();
+    private int editingHolidayId = 0;
+
     private const string TabSchoolDetails = "schooldetails";
     private const string TabAcademicPeriod = "academicperiod";
+    private const string TabPublicHolidays = "publicholidays";
     private const string TabAnnouncement = "announcement";
     private const string TabQuotes = "quotes";
     private string activeTab = TabSchoolDetails;
@@ -623,6 +755,7 @@
     {
         LoadSchoolData();
         LoadAcademicPeriods();
+        LoadPublicHolidays();
     }
 
     private void LoadSchoolData()
@@ -680,7 +813,7 @@
             SchoolDataService.SetSchoolAcademicPeriod(newPeriod);
             LoadAcademicPeriods();
             currentAcademicPeriod = SchoolDataService.GetCurrentAcademicPeriod();
-
+            LoadPublicHolidays();
             StateHasChanged();
         }
         catch (BusinessRuleException ex)
@@ -890,6 +1023,88 @@
     {
         SchoolDataService.DeleteQuote(id);
         LoadQuotes();
+    }
+    
+    private void LoadPublicHolidays()
+    {
+        var from = currentAcademicPeriod?.SemesterStartDate ?? DateTime.Today;
+        publicHolidays = SchoolDataService.GetPublicHolidaysFrom(from);
+    }
+
+    private void AddPublicHoliday()
+    {
+        if (newHolidayStart == null)
+        {
+            errorMessage = "Holiday start date is required.";
+            showErrorModal = true;
+            return;
+        }
+
+        try
+        {
+            SchoolDataService.AddPublicHoliday(new PublicHoliday
+            {
+                Name = newHolidayName.Trim(),
+                StartDate = newHolidayStart.Value.Date,
+                EndDate = (newHolidayEnd ?? newHolidayStart.Value).Date
+            });
+
+            newHolidayName = "";
+            newHolidayStart = null;
+            newHolidayEnd = null;
+            LoadPublicHolidays();
+        }
+        catch (BusinessRuleException ex)
+        {
+            errorMessage = ex.Message;
+            showErrorModal = true;
+        }
+    }
+
+    private void EditPublicHoliday(PublicHoliday holiday)
+    {
+        editingHolidayId = holiday.Id;
+        editingHoliday = new PublicHoliday
+        {
+            Id = holiday.Id,
+            Name = holiday.Name,
+            StartDate = holiday.StartDate,
+            EndDate = holiday.EndDate,
+            Status = holiday.Status
+        };
+    }
+
+    private void SavePublicHoliday()
+    {
+        try
+        {
+            SchoolDataService.UpdatePublicHoliday(editingHoliday);
+            CancelEditPublicHoliday();
+            LoadPublicHolidays();
+        }
+        catch (BusinessRuleException ex)
+        {
+            errorMessage = ex.Message;
+            showErrorModal = true;
+        }
+    }
+
+    private void CancelEditPublicHoliday()
+    {
+        editingHolidayId = 0;
+        editingHoliday = new PublicHoliday();
+    }
+
+    private void ConfirmPublicHoliday(int id)
+    {
+        SchoolDataService.ConfirmPublicHoliday(id);
+        LoadPublicHolidays();
+    }
+
+    private void DeletePublicHoliday(int id)
+    {
+        SchoolDataService.DeletePublicHoliday(id);
+        LoadPublicHolidays();
     }
 
     private void PreparePeriodConfirmation()

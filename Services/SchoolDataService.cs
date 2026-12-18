@@ -1066,8 +1066,8 @@ namespace FcmsPortalUI.Services
 
             var weekEnd = weekStart.Date.AddDays(FcmsConstants.DAYS_IN_WEEK);
 
-            return _context.ClassSchedules
-                .AsNoTracking()
+            var schedules = _context.ClassSchedules
+    .AsNoTracking()
                 .Where(sched => sched.ClassLevel == classLevel &&
                                 sched.Semester == semester &&
                                 sched.DateTime >= weekStart.Date &&
@@ -1075,6 +1075,8 @@ namespace FcmsPortalUI.Services
                 .OrderBy(sched => sched.DateTime)
                .Select(ToClassScheduleListItem(_context, currentPeriodId))
                .ToList();
+
+            return AddDateIssues(schedules);
         }
 
         public async Task<List<ClassScheduleListItem>> GetClassSchedulesInRangeAsync(DateTime start, DateTime end, ClassLevel classLevel)
@@ -1127,8 +1129,10 @@ namespace FcmsPortalUI.Services
             if (currentPeriod == null)
                 return schedules;
 
+            var holidayDates = GetPublicHolidayDates(currentPeriod.SemesterStartDate, currentPeriod.SemesterEndDate);
+
             foreach (var schedule in schedules.Where(s => s.Semester == currentPeriod.Semester))
-                schedule.DateIssues = LogicMethods.GetScheduleDateIssues(schedule.DateTime, currentPeriod, Enumerable.Empty<DateTime>());
+                schedule.DateIssues = LogicMethods.GetScheduleDateIssues(schedule.DateTime, currentPeriod, holidayDates);
 
             return schedules;
         }
@@ -3538,10 +3542,27 @@ namespace FcmsPortalUI.Services
                 .FirstOrDefault(ap => ap.AcademicYearStart.Year == academicPeriod.AcademicYearStart.Year &&
                                       ap.Semester == academicPeriod.Semester);
 
+            var existingPeriodId = existingPeriod?.Id ?? 0;
+            var otherPeriods = context.AcademicPeriods
+                .AsNoTracking()
+                .Where(ap => ap.Id != existingPeriodId)
+                .ToList();
+
+            var overlapError = LogicMethods.GetAcademicPeriodOverlapError(academicPeriod, otherPeriods);
+            if (overlapError != null)
+                throw new BusinessRuleException(overlapError);
+
             if (existingPeriod == null)
             {
                 context.AcademicPeriods.Add(academicPeriod);
                 school.CurrentAcademicPeriod = academicPeriod;
+
+                var termHolidays = context.PublicHolidays
+                    .AsNoTracking()
+                    .Where(holiday => holiday.StartDate <= academicPeriod.SemesterEndDate && holiday.EndDate >= academicPeriod.SemesterStartDate)
+                    .ToList();
+
+                context.PublicHolidays.AddRange(LogicMethods.GetNewNationalHolidays(academicPeriod, termHolidays));
             }
             else
             {
@@ -3599,6 +3620,90 @@ namespace FcmsPortalUI.Services
                 .OrderByDescending(ap => ap.AcademicYearStart)
                 .ThenBy(ap => ap.Semester)
                 .ToList();
+        }
+        #endregion
+
+        #region Public Holidays
+        public List<PublicHoliday> GetPublicHolidaysFrom(DateTime from)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.PublicHolidays
+                .AsNoTracking()
+                .Where(holiday => holiday.EndDate >= from.Date)
+                .OrderBy(holiday => holiday.StartDate)
+                .ToList();
+        }
+
+        public void AddPublicHoliday(PublicHoliday holiday)
+        {
+            var holidayError = LogicMethods.GetPublicHolidayError(holiday);
+            if (holidayError != null)
+                throw new BusinessRuleException(holidayError);
+
+            using var context = _contextFactory.CreateDbContext();
+
+            holiday.Status = PublicHolidayStatus.Added;
+            context.PublicHolidays.Add(holiday);
+            context.SaveChanges();
+        }
+
+        public void UpdatePublicHoliday(PublicHoliday holiday)
+        {
+            var holidayError = LogicMethods.GetPublicHolidayError(holiday);
+            if (holidayError != null)
+                throw new BusinessRuleException(holidayError);
+
+            using var context = _contextFactory.CreateDbContext();
+
+            var existing = context.PublicHolidays.Find(holiday.Id);
+            if (existing == null)
+                throw new InvalidOperationException("Public holiday not found.");
+
+            existing.Name = holiday.Name;
+            existing.StartDate = holiday.StartDate.Date;
+            existing.EndDate = holiday.EndDate.Date;
+
+            if (existing.Status == PublicHolidayStatus.Estimated)
+                existing.Status = PublicHolidayStatus.National;
+
+            context.SaveChanges();
+        }
+
+        public void ConfirmPublicHoliday(int holidayId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var holiday = context.PublicHolidays.Find(holidayId);
+            if (holiday == null || holiday.Status != PublicHolidayStatus.Estimated)
+                return;
+
+            holiday.Status = PublicHolidayStatus.National;
+            context.SaveChanges();
+        }
+
+        public void DeletePublicHoliday(int holidayId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var holiday = context.PublicHolidays.Find(holidayId);
+            if (holiday == null)
+                return;
+
+            context.PublicHolidays.Remove(holiday);
+            context.SaveChanges();
+        }
+
+        private List<DateTime> GetPublicHolidayDates(DateTime from, DateTime to)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var holidays = context.PublicHolidays
+                .AsNoTracking()
+                .Where(holiday => holiday.StartDate <= to && holiday.EndDate >= from)
+                .ToList();
+
+            return LogicMethods.GetHolidayDates(holidays);
         }
         #endregion
 
