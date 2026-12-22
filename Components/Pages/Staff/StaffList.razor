@@ -1,7 +1,9 @@
 ﻿@page "/staff"
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
+@inject IPermissionService PermissionService
 @using Microsoft.AspNetCore.Components.QuickGrid
+@using FcmsPortal
 @using FcmsPortal.Models
 @using FcmsPortal.Constants
 @using FcmsPortalUI.Services
@@ -56,9 +58,12 @@
                     @if (selectMode)
                     {
                         <TemplateColumn Title="">
-                            <input type="checkbox"
-                                   checked="@selectedIds.Contains(context.Id)"
-                                   @onchange="e => ToggleSelection(context.Id, e)" />
+                            @if (LogicMethods.CanManageStaffRole(context.UserRole, isPrincipalOrAbove))
+                            {
+                                <input type="checkbox"
+                                       checked="@selectedIds.Contains(context.Id)"
+                                       @onchange="e => ToggleSelection(context.Id, e)" />
+                            }
                         </TemplateColumn>
                     }
 
@@ -122,6 +127,7 @@
     private PaginationState pagination = new() { ItemsPerPage = FcmsConstants.LIST_PAGE_SIZE };
 
     private bool selectMode = false;
+    private bool isPrincipalOrAbove;
     private HashSet<int> selectedIds = new();
 
     private bool showDeleteConfirmation = false;
@@ -129,10 +135,11 @@
     private string errorMessage = "";
     private string deleteMessage = "";
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         pagination.TotalItemCountChanged += (sender, eventArgs) => InvokeAsync(StateHasChanged);
         itemsQuery = SchoolDataService.GetStaffForList();
+        isPrincipalOrAbove = await PermissionService.IsInAnyRoleAsync("Developer", "Principal");
     }
 
     private void EnterSelectMode()

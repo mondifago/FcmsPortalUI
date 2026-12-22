@@ -1,6 +1,8 @@
 ﻿@page "/staff/edit/{Id:int}"
+@using FcmsPortal
 @using FcmsPortal.Models
 @using FcmsPortalUI.Services
+@inject IPermissionService PermissionService
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
 
@@ -25,15 +27,22 @@ else
 
     private Staff? staff;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var isPrincipalOrAbove = await PermissionService.IsInAnyRoleAsync("Developer", "Principal");
         staff = SchoolDataService.GetStaffById(Id);
 
         if (staff == null)
         {
             NavigationManager.NavigateTo("/staff");
             return;
-        } 
+        }
+
+        if (!LogicMethods.CanManageStaffRole(staff.UserRole, isPrincipalOrAbove))
+        {
+            staff = null;
+            NavigationManager.NavigateTo("Account/AccessDenied", forceLoad: true);
+        }
     }
 
     private void UpdateStaff(Staff updatedStaff)

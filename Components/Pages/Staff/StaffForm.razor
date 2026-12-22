@@ -1,4 +1,5 @@
-﻿@using FcmsPortal.Models
+﻿@using FcmsPortal
+@using FcmsPortal.Models
 @using FcmsPortal.Enums
 @using Microsoft.AspNetCore.Components.Forms
 @using FcmsPortalUI.Components.Pages.Shared
@@ -261,10 +262,7 @@
                 r != UserRole.Student &&
                 r != UserRole.Guardian &&
                 r != UserRole.Developer &&
-                (
-                    canAssignPrincipal ||
-                    (r != UserRole.Principal && r != UserRole.Admin)
-                )
+                LogicMethods.CanManageStaffRole(r, canAssignPrincipal)
             )
             .ToList();
     }

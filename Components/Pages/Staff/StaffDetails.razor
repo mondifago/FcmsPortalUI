@@ -1,7 +1,9 @@
 ﻿@page "/staff/details/{Id:int}"
+@using FcmsPortal
 @using FcmsPortal.Models
 @using FcmsPortalUI.Services
 @using FcmsPortalUI.Components.Pages.Shared
+@inject IPermissionService PermissionService
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
 
@@ -19,12 +21,15 @@
             <div>
                 <AuthorizeView Roles="Developer,Principal,Admin">
                     <Authorized>
-                        <a href="/staff/account/@Id" class="btn btn-primary me-2">
-                            <i class="fa fa-user"></i> Account
-                        </a>
-                        <a href="/staff/edit/@Id" class="btn btn-warning">
-                            <i class="fa fa-pencil"></i> Edit
-                        </a>
+                        @if (canManageThisStaff)
+                        {
+                            <a href="/staff/account/@Id" class="btn btn-primary me-2">
+                                <i class="fa fa-user"></i> Account
+                            </a>
+                            <a href="/staff/edit/@Id" class="btn btn-warning">
+                                <i class="fa fa-pencil"></i> Edit
+                            </a>
+                        }
                     </Authorized>
                 </AuthorizeView>
                 <a href="/staff" class="btn btn-secondary">
@@ -219,14 +224,19 @@
     public int Id { get; set; }
 
     private Staff? staff;
+    private bool canManageThisStaff;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         staff = SchoolDataService.GetStaffById(Id);
 
         if (staff == null)
         {
             NavigationManager.NavigateTo("/staff");
+            return;
         }
+
+        var isPrincipalOrAbove = await PermissionService.IsInAnyRoleAsync("Developer", "Principal");
+        canManageThisStaff = LogicMethods.CanManageStaffRole(staff.UserRole, isPrincipalOrAbove);
     }
 }

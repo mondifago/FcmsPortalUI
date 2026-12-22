@@ -42,16 +42,25 @@ else
 
             <div class="d-flex align-items-center gap-3 mb-3">
                 <strong>Account Status:</strong>
-                <div class="form-check form-switch mb-0">
-                    <input type="checkbox"
-                           id="isActive"
-                           class="form-check-input"
-                           checked="@student.Person.IsActive"
-                           @onchange="ToggleAccountStatus" />
-                    <label class="form-check-label @(student.Person.IsActive ? "text-success" : "text-danger")" for="isActive">
-                        @(student.Person.IsActive ? "Active" : "Inactive")
-                    </label>
-                </div>
+                <AuthorizeView Roles="@FcmsConstants.ROLES_PRINCIPAL_AND_UP">
+                    <Authorized>
+                        <div class="form-check form-switch mb-0">
+                            <input type="checkbox"
+                                   id="isActive"
+                                   class="form-check-input"
+                                   checked="@student.Person.IsActive"
+                                   @onchange="ToggleAccountStatus" />
+                            <label class="form-check-label @(student.Person.IsActive ? "text-success" : "text-danger")" for="isActive">
+                                @(student.Person.IsActive ? "Active" : "Inactive")
+                            </label>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <span class="@(student.Person.IsActive ? "text-success" : "text-danger")">
+                            @(student.Person.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </NotAuthorized>
+                </AuthorizeView>
             </div>
 
             <button class="btn btn-primary" @onclick="SendInvitation" disabled="@sending">

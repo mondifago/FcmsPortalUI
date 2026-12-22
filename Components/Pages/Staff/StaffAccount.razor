@@ -1,9 +1,11 @@
 ﻿@page "/staff/account/{StaffId:int}"
+@using FcmsPortal
 @using FcmsPortal.Models
 @using FcmsPortalUI.Services
 @inject ISchoolDataService SchoolDataService
 @inject IAccountInvitationService AccountInvitationService
 @inject AuthenticationStateProvider AuthStateProvider
+@inject IPermissionService PermissionService
 @inject NavigationManager NavigationManager
 
 <h3>Staff Account Management</h3>
@@ -42,16 +44,25 @@ else
 
             <div class="d-flex align-items-center gap-3 mb-3">
                 <strong>Account Status:</strong>
-                <div class="form-check form-switch mb-0">
-                    <input type="checkbox"
-                           id="isActive"
-                           class="form-check-input"
-                           checked="@staff.Person.IsActive"
-                           @onchange="ToggleAccountStatus" />
-                    <label class="form-check-label @(staff.Person.IsActive ? "text-success" : "text-danger")" for="isActive">
-                        @(staff.Person.IsActive ? "Active" : "Inactive")
-                    </label>
-                </div>
+                <AuthorizeView Roles="@FcmsConstants.ROLES_PRINCIPAL_AND_UP">
+                    <Authorized>
+                        <div class="form-check form-switch mb-0">
+                            <input type="checkbox"
+                                   id="isActive"
+                                   class="form-check-input"
+                                   checked="@staff.Person.IsActive"
+                                   @onchange="ToggleAccountStatus" />
+                            <label class="form-check-label @(staff.Person.IsActive ? "text-success" : "text-danger")" for="isActive">
+                                @(staff.Person.IsActive ? "Active" : "Inactive")
+                            </label>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <span class="@(staff.Person.IsActive ? "text-success" : "text-danger")">
+                            @(staff.Person.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </NotAuthorized>
+                </AuthorizeView>
             </div>
 
             <button class="btn btn-primary" @onclick="SendInvitation" disabled="@sending">
@@ -131,12 +142,22 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        var isPrincipalOrAbove = await PermissionService.IsInAnyRoleAsync("Developer", "Principal");
         staff = SchoolDataService.GetStaffById(StaffId);
 
-        if (staff != null)
+        if (staff == null)
         {
-            invitations = await AccountInvitationService.GetInvitationsForPersonAsync(staff.PersonId);
+            return;
         }
+
+        if (!LogicMethods.CanManageStaffRole(staff.UserRole, isPrincipalOrAbove))
+        {
+            staff = null;
+            NavigationManager.NavigateTo("Account/AccessDenied", forceLoad: true);
+            return;
+        }
+
+        invitations = await AccountInvitationService.GetInvitationsForPersonAsync(staff.PersonId);
     }
 
     private void ToggleAccountStatus(ChangeEventArgs e)
