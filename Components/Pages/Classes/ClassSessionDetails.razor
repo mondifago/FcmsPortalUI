@@ -8,6 +8,7 @@
 @inject ISchoolDataService SchoolDataService
 @inject IPermissionService PermissionService
 @inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = FcmsConstants.ROLES_TEACHERS_AND_STUDENTS)]
 
 <div class="container-fluid mt-3">
     <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 fcms-gap-sm">
@@ -18,7 +19,7 @@
             </button>
         </div>
     </div>
-    @if (classSession == null)
+    @if (isLoading)
     {
         <div class="d-flex justify-content-center">
             <div class="spinner-border text-primary" role="status">
@@ -767,6 +768,7 @@
 
     //Page Fields
     private ClassSession classSession = new();
+    private bool isLoading = true;
     private ClassSchedule? scheduleEntry;
     private AcademicPeriod? currentPeriod;
     private ClassSessionRecord? currentRecord;
@@ -862,34 +864,32 @@
 
     protected override async Task OnInitializedAsync()
     {
-        classSession = SchoolDataService.GetClassSessionById(Id) ?? new ClassSession();
+        currentUser = await PermissionService.GetCurrentPersonAsync();
+        canManageClassSession = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin", "Teacher");
+        canDeletePastRecords = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin");
+        isStudent = await PermissionService.IsInRoleAsync("Student");
 
-        if (classSession != null)
+        if (currentUser != null && canManageClassSession)
+            currentTeacher = SchoolDataService.GetStaffByPersonId(currentUser.Id);
+
+        if (currentUser != null && isStudent)
+            currentStudent = SchoolDataService.GetStudentByPersonId(currentUser.Id) ?? new Student();
+
+        if (!canManageClassSession && !SchoolDataService.IsSessionOnStudentTimetable(Id, currentStudent.Id))
         {
-            scheduleEntry = SchoolDataService.GetClassScheduleByClassSessionId(Id);
-            currentUser = await PermissionService.GetCurrentPersonAsync();
-
-            if (currentUser != null)
-            {
-                if (await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin", "Teacher"))
-                    currentTeacher = SchoolDataService.GetStaffByPersonId(currentUser.Id);
-
-                if (await PermissionService.IsInRoleAsync("Student"))
-                    currentStudent = SchoolDataService.GetStudentByPersonId(currentUser.Id) ?? new Student();
-            }
-
-            currentPeriod = SchoolDataService.GetCurrentAcademicPeriod();
-            isInCurrentPeriod = LogicMethods.IsSessionInPeriod(classSession.Semester, currentPeriod);
-
-            LoadEnrolledStudents();
-            LoadCurrentRecord();
-            SelectDefaultMaterial();
-
-            canManageClassSession = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin", "Teacher");
-            canDeletePastRecords = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin");
-            isStudent = await PermissionService.IsInRoleAsync("Student");
-
+            NavigationManager.NavigateTo("Account/AccessDenied", forceLoad: true, replace: true);
+            return;
         }
+
+        classSession = SchoolDataService.GetClassSessionById(Id) ?? new ClassSession();
+        scheduleEntry = SchoolDataService.GetClassScheduleByClassSessionId(Id);
+        currentPeriod = SchoolDataService.GetCurrentAcademicPeriod();
+        isInCurrentPeriod = LogicMethods.IsSessionInPeriod(classSession.Semester, currentPeriod);
+
+        LoadEnrolledStudents();
+        LoadCurrentRecord();
+        SelectDefaultMaterial();
+        isLoading = false;
     }
 
     private void LoadEnrolledStudents()

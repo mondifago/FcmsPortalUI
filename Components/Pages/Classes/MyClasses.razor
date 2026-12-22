@@ -176,7 +176,7 @@
                                     {
                                         var state = LogicMethods.GetSessionState(entry.DateTime, entry.ClosedAt, DateTime.Now);
                                         <div class="d-flex align-items-center rounded fcms-fold-item">
-                                            <div class="flex-grow-1 d-flex justify-content-between align-items-center flex-wrap p-2 fcms-fold-item-main @(entry.ClassSessionId != null ? "fcms-clickable" : "")"
+                                            <div class="flex-grow-1 d-flex justify-content-between align-items-center flex-wrap p-2 fcms-fold-item-main @(canOpenSessions && entry.ClassSessionId != null ? "fcms-clickable" : "")"
                                                  @onclick="() => OpenSession(entry)">
                                                 <div>
                                                     <strong class="fcms-text-sm">@entry.DateTime.ToString("h:mm tt") - @entry.DateTime.Add(entry.Duration).ToString("h:mm tt")</strong>
@@ -236,6 +236,7 @@
     private bool isGuardian = false;
     private bool isStaffViewer = false;
     private bool canManageSessions = false;
+    private bool canOpenSessions = false;
     private int activeWardId = 0;
 
     private string staffEducationLevel = "";
@@ -268,6 +269,7 @@
         isGuardian = await PermissionService.IsInRoleAsync("Guardian");
         isStaffViewer = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin", "Teacher");
         canManageSessions = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin");
+        canOpenSessions = await PermissionService.IsInAnyRoleAsync("Developer", "Principal", "Admin", "Teacher", "Student");
 
         if (isStudent)
         {
@@ -404,7 +406,7 @@
 
     private void OpenSession(ClassScheduleListItem entry)
     {
-        if (entry.ClassSessionId.HasValue)
+        if (entry.ClassSessionId.HasValue && canOpenSessions)
         {
             NavigationManager.NavigateTo($"/classsession/details/{entry.ClassSessionId}");
         }

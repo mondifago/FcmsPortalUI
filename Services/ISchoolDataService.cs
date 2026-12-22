@@ -83,6 +83,7 @@ namespace FcmsPortalUI.Services
         List<ClassScheduleListItem> GetClassSchedulesForWeek(ClassLevel classLevel, Semester semester, DateTime weekStart);
         Task<List<ClassScheduleListItem>> GetClassSchedulesInRangeAsync(DateTime start, DateTime end, ClassLevel classLevel);
         ClassSchedule? GetClassScheduleByClassSessionId(int classSessionId);
+        bool IsSessionOnStudentTimetable(int classSessionId, int studentId);
         ClassSchedule CreateClassSchedule(ClassSchedule classSchedule);
         public List<ClassSchedule> CreateClassSchedules(ClassSchedule template, List<DateTime> occurrences);
         public bool UpdateClassSchedule(ClassSchedule classSchedule);

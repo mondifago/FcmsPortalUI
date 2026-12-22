@@ -1144,6 +1144,17 @@ namespace FcmsPortalUI.Services
                 .FirstOrDefault(cs => cs.ClassSessionId == classSessionId);
         }
 
+        public bool IsSessionOnStudentTimetable(int classSessionId, int studentId)
+        {
+            return _context.Students.Any(s =>
+                s.Id == studentId &&
+                s.LearningPath != null &&
+                _context.ClassSchedules.Any(sched =>
+                    sched.ClassSessionId == classSessionId &&
+                    sched.ClassLevel == s.LearningPath.ClassLevel &&
+                    sched.Semester == s.LearningPath.Semester));
+        }
+
         public ClassSchedule CreateClassSchedule(ClassSchedule classSchedule)
         {
             _context.ClassSchedules.Add(classSchedule);
