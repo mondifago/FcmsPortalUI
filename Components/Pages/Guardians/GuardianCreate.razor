@@ -3,6 +3,7 @@
 @using FcmsPortalUI.Services
 @inject NavigationManager NavigationManager
 @inject ISchoolDataService SchoolDataService
+@attribute [Authorize(Roles = FcmsConstants.ROLES_ADMIN_AND_UP)]
 
 <PageTitle>Add New Guardian</PageTitle>
 

@@ -5,6 +5,7 @@
 @inject IPermissionService PermissionService
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = FcmsConstants.ROLES_ADMIN_AND_UP)]
 
 <h3>Edit Staff</h3>
 

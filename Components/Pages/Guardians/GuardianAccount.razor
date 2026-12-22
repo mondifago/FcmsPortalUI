@@ -5,6 +5,7 @@
 @inject IAccountInvitationService AccountInvitationService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = FcmsConstants.ROLES_ADMIN_AND_UP)]
 
 <h3>Guardian Account Management</h3>
 

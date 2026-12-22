@@ -3,6 +3,7 @@
 @using FcmsPortalUI.Services
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = FcmsConstants.ROLES_ADMIN_AND_UP)]
 
 <PageTitle>Edit Guardian</PageTitle>
 

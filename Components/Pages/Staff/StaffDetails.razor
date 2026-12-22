@@ -6,6 +6,7 @@
 @inject IPermissionService PermissionService
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = FcmsConstants.ROLES_ALL)]
 
 <PageTitle>Staff Details</PageTitle>
 
