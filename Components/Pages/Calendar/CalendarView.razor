@@ -8,6 +8,7 @@
 @using FcmsPortalUI.Components.Pages.Shared
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = FcmsConstants.ROLES_EMPLOYEES)]
 
 <PageTitle>Calendar</PageTitle>
 
@@ -147,15 +148,19 @@
                         OnCancel="CancelDelete" />
 }
 
-<ScheduleEntryCreate IsVisible="showAddEventModal"
-                     DateParam="@null"
-                     OnSave="SaveScheduleEntryAsync"
-                     OnClose="CloseAddEventModal" />
+<AuthorizeView Roles="@FcmsConstants.ROLES_ADMIN_AND_UP">
+    <Authorized>
+        <ScheduleEntryCreate IsVisible="showAddEventModal"
+                             DateParam="@null"
+                             OnSave="SaveScheduleEntryAsync"
+                             OnClose="CloseAddEventModal" />
 
-<ScheduleEntryEdit IsVisible="showEditModal"
-                   ExistingScheduleEntry="selectedSchedule"
-                   OnSave="UpdateScheduleEntryAsync"
-                   OnClose="CloseEditModal" />
+        <ScheduleEntryEdit IsVisible="showEditModal"
+                           ExistingScheduleEntry="selectedSchedule"
+                           OnSave="UpdateScheduleEntryAsync"
+                           OnClose="CloseEditModal" />
+    </Authorized>
+</AuthorizeView>
 
 @if (showScheduleDetailsModal && selectedSchedule != null)
 {

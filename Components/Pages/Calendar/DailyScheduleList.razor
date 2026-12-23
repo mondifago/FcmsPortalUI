@@ -69,18 +69,22 @@
                                         <i class="fa fa-eye"></i>
                                     </button>
                                 }
-                                @if (OnEdit.HasDelegate && CanEditSchedule(schedule))
-                                {
-                                    <button class="btn btn-sm btn-warning" @onclick="() => EditSchedule(schedule)">
-                                        <i class="fa fa-pencil"></i>
-                                    </button>
-                                }
-                                @if (OnDelete.HasDelegate && CanEditSchedule(schedule))
-                                {
-                                    <button class="btn btn-sm btn-danger" @onclick="() => OnDelete.InvokeAsync(schedule)">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                }
+                                <AuthorizeView Roles="@FcmsConstants.ROLES_ADMIN_AND_UP">
+                                    <Authorized>
+                                        @if (OnEdit.HasDelegate && CanEditSchedule(schedule))
+                                        {
+                                            <button class="btn btn-sm btn-warning" @onclick="() => EditSchedule(schedule)">
+                                                <i class="fa fa-pencil"></i>
+                                            </button>
+                                        }
+                                        @if (OnDelete.HasDelegate && CanEditSchedule(schedule))
+                                        {
+                                            <button class="btn btn-sm btn-danger" @onclick="() => OnDelete.InvokeAsync(schedule)">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        }
+                                    </Authorized>
+                                </AuthorizeView>
                             </div>
                         </div>
                     </div>

@@ -725,13 +725,16 @@
                     OnConfirm="ConfirmDeleteHomework"
                     OnCancel="() => showDeleteHomeworkConfirmation = false" />
 
-<ConfirmDeleteModal IsVisible="showCloseConfirmation"
-                    Title="Close Session"
-                    Message="Close this session? Its remark, homework and discussion will be locked for the rest of this term."
-                    ConfirmText="Close Session"
-                    ConfirmButtonClass="btn-success"
-                    OnConfirm="CloseSession"
-                    OnCancel="() => showCloseConfirmation = false" />
+@if (showCloseConfirmation)
+{
+    <ConfirmDeleteModal IsVisible="showCloseConfirmation"
+                        Title="Close Session"
+                        Message="Close this session? Its remark, homework and discussion will be locked for the rest of this term."
+                        ConfirmText="Close Session"
+                        ConfirmButtonClass="btn-success"
+                        OnConfirm="CloseSession"
+                        OnCancel="() => showCloseConfirmation = false" />
+}
 
 <ErrorDisplayModal IsVisible="showErrorModal"
                    Title="Not allowed"

@@ -6,6 +6,7 @@
 @inject ISchoolDataService SchoolDataService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
+@attribute [Authorize(Roles = FcmsConstants.ROLES_ALL)]
 
 <PageTitle>School Curriculum</PageTitle>
 
