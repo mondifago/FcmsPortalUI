@@ -6,6 +6,7 @@
 @using FcmsPortalUI.Components.Pages.Shared
 @inject ISchoolDataService SchoolDataService
 @inject IJSRuntime JSRuntime
+@attribute [Authorize(Roles = FcmsConstants.ROLES_TEACHER_AND_UP)]
 
 <PageTitle>Student Testimonial</PageTitle>
 

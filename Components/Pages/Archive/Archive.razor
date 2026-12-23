@@ -1,6 +1,7 @@
 ﻿@page "/archive"
 @using FcmsPortalUI.Services
 @inject ISchoolDataService SchoolDataService
+@attribute [Authorize(Roles = FcmsConstants.ROLES_TEACHER_AND_UP)]
 
 <PageTitle>Archive Center</PageTitle>
 

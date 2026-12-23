@@ -5,6 +5,7 @@ using FcmsPortalUI.Components.Account;
 using FcmsPortalUI.Data;
 using FcmsPortalUI.Infrastructure.Startup;
 using FcmsPortalUI.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -105,16 +106,33 @@ if (!Directory.Exists(uploadsPath))
 {
     Directory.CreateDirectory(uploadsPath);
 }
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(uploadsPath),
-    RequestPath = "/uploads"
-});
 
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.Use(async (context, next) =>
+{
+    var isPrivateUpload = context.Request.Path.StartsWithSegments("/uploads") &&
+                          !context.Request.Path.StartsWithSegments("/uploads/SchoolLogos");
+    var isSignedIn = context.User.Identity?.IsAuthenticated == true;
+
+    if (isPrivateUpload && !isSignedIn &&
+        context.RequestServices.GetRequiredService<ISchoolDataService>().HasPrincipal())
+    {
+        await context.ChallengeAsync();
+        return;
+    }
+
+    await next();
+});
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsPath),
+    RequestPath = "/uploads"
+});
 
 app.UseAntiforgery();
 
