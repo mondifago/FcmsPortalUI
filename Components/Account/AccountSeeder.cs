@@ -1,6 +1,6 @@
 ﻿using FcmsPortal.Enums;
 using FcmsPortal.Models;
-using FcmsPortalUI.Data;
+using FcmsPortalUI.Services;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -15,12 +15,10 @@ namespace FcmsPortalUI.Components.Account
         // InitialDeveloper:Password
         // InitialPrincipalBackup:Email
         // InitialPrincipalBackup:Password
-        // Only runs if at least one School exists in the database.
+        // Only runs after the school's principal has created his own account.
         public static async Task EnsureSpecialAccountsAsync(IServiceProvider services, IConfiguration config, bool isDevelopment = false)
         {
-            var context = services.GetRequiredService<FcmsPortalUIContext>();
-
-            if (!context.School.Any())
+            if (!services.GetRequiredService<ISchoolDataService>().HasPrincipal())
             {
                 return;
             }
