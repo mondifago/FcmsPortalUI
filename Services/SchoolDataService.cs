@@ -3568,7 +3568,7 @@ namespace FcmsPortalUI.Services
                 context.AcademicPeriods.Add(academicPeriod);
                 school.CurrentAcademicPeriod = academicPeriod;
 
-                AddNationalHolidays(context, academicPeriod, null);
+                context.PublicHolidays.AddRange(GetHolidaysToAdd(context, academicPeriod, null));
             }
             else
             {
@@ -3578,7 +3578,7 @@ namespace FcmsPortalUI.Services
                         shell.DateTime = newDate;
                 }
 
-                AddNationalHolidays(context, academicPeriod, existingPeriod);
+                context.PublicHolidays.AddRange(GetHolidaysToAdd(context, academicPeriod, existingPeriod));
                 existingPeriod.SemesterStartDate = academicPeriod.SemesterStartDate;
                 existingPeriod.SemesterEndDate = academicPeriod.SemesterEndDate;
                 existingPeriod.ExamsStartDate = academicPeriod.ExamsStartDate;
@@ -3604,7 +3604,7 @@ namespace FcmsPortalUI.Services
 
             var moves = PlanLessonMoves(context, currentPeriod, academicPeriod);
             var holidayDates = GetPublicHolidayDates(academicPeriod.SemesterStartDate, academicPeriod.SemesterEndDate);
-
+            holidayDates.AddRange(LogicMethods.GetHolidayDates(GetHolidaysToAdd(context, academicPeriod, currentPeriod)));
             return (moves.Count,
                 moves.Select(move => move.Shell.ClassLevel).Distinct().Count(),
                 moves.Count(move => LogicMethods.GetScheduleDateIssues(move.NewDate, academicPeriod, holidayDates).Any()));
@@ -3630,20 +3630,19 @@ namespace FcmsPortalUI.Services
 
             return moves;
         }
-        private static void AddNationalHolidays(FcmsPortalUIContext context, AcademicPeriod newPeriod, AcademicPeriod? oldPeriod)
+
+        private static List<PublicHoliday> GetHolidaysToAdd(FcmsPortalUIContext context, AcademicPeriod newPeriod, AcademicPeriod? oldPeriod)
         {
             var termHolidays = context.PublicHolidays
                 .AsNoTracking()
                 .Where(holiday => holiday.StartDate <= newPeriod.SemesterEndDate && holiday.EndDate >= newPeriod.SemesterStartDate)
                 .ToList();
 
-            var newHolidays = LogicMethods.GetNewNationalHolidays(newPeriod, termHolidays)
+            return LogicMethods.GetNewNationalHolidays(newPeriod, termHolidays)
                 .Where(holiday => oldPeriod == null ||
                                   holiday.EndDate < oldPeriod.SemesterStartDate.Date ||
                                   holiday.StartDate > oldPeriod.SemesterEndDate.Date)
                 .ToList();
-
-            context.PublicHolidays.AddRange(newHolidays);
         }
         private void InvalidateAcademicPeriodCache()
         {
