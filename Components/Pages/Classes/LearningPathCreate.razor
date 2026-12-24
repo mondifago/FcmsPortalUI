@@ -56,12 +56,12 @@
         }
         else
         {
-            var (semester, startDate, endDate) = LogicMethods.GetDefaultSemesterDates();
+            var (academicYearStartYear, semester, startDate, endDate) = LogicMethods.GetDefaultSemesterDates(DateTime.Today);
 
             learningPath = new LearningPath
             {
                 Students = new List<Student>(),
-                AcademicYearStart = new DateTime(DateTime.Now.Year, FcmsConstants.SEMESTER_1_STARTMONTH, FcmsConstants.SEMESTER_1_STARTDAY),
+                AcademicYearStart = new DateTime(academicYearStartYear, FcmsConstants.SEMESTER_1_STARTMONTH, FcmsConstants.SEMESTER_1_STARTDAY),
                 Semester = semester,
                 SemesterStartDate = startDate,
                 SemesterEndDate = endDate,

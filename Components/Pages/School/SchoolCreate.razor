@@ -268,7 +268,8 @@
 
     private void InitializeAcademicPeriodDefaults()
     {
-        var (semester, startDate, endDate) = LogicMethods.GetDefaultSemesterDates();
+        var (year, semester, startDate, endDate) = LogicMethods.GetDefaultSemesterDates(DateTime.Today);
+        academicYearStartYear = year;
         selectedSemester = semester;
         semesterStartDate = startDate;
         semesterEndDate = endDate;
