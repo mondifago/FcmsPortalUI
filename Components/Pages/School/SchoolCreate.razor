@@ -64,8 +64,8 @@
                                             </div>
 
                                             <div class="mb-3">
-                                                <label for="website" class="form-label">Website URL</label>
-                                                <InputText id="website" @bind-Value="school.WebsiteUrl" class="form-control" placeholder="https://www.yourschool.com" />
+                                                <label for="website" class="form-label">Website URL <span class="text-muted">(Optional)</span></label>
+                                                <InputText id="website" @bind-Value="school.WebsiteUrl" class="form-control" placeholder="www.yourschool.com" />
                                             </div>
                                         </div>
 
@@ -365,11 +365,5 @@
     {
         showErrorModal = false;
         errorMessage = "";
-    }
-
-    private void Cancel()
-    {
-        // Since this is the initial setup, there's nowhere to go back to
-        // We could disable this button or just keep it for consistency
     }
 }
