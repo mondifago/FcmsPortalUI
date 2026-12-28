@@ -3565,6 +3565,15 @@ namespace FcmsPortalUI.Services
 
             if (existingPeriod == null)
             {
+                var openClasses = context.LearningPaths
+                .Where(lp => lp.AcademicPeriodId == school.CurrentAcademicPeriodId && lp.Students.Any())
+                .Select(lp => lp.ClassLevel)
+                .ToList();
+
+                if (openClasses.Any())
+                    throw new BusinessRuleException(
+                        $"The next term cannot be set yet. These classes have not been approved: {string.Join(", ", openClasses.Select(classLevel => classLevel.ToDisplayName()))}.");
+                
                 context.AcademicPeriods.Add(academicPeriod);
                 school.CurrentAcademicPeriod = academicPeriod;
 
