@@ -3050,6 +3050,21 @@ namespace FcmsPortalUI.Services
                 );
         }
 
+        public bool IsTermClosing()
+        {
+            var currentPeriod = GetCurrentAcademicPeriod();
+
+            return currentPeriod != null &&
+                   GetArchivedSchoolPaymentSummary(currentPeriod.AcademicYear, currentPeriod.Semester) != null;
+        }
+
+        private void ThrowIfTermClosing()
+        {
+            if (IsTermClosing())
+                throw new BusinessRuleException(
+                    "The first class of this term has been finalized, so payments, discounts, class fees, new classes and adding students to a class are closed until the next term is set.");
+        }
+
         public void ArchiveSchoolPayments()
         {
             var currentPeriod = GetCurrentAcademicPeriod();
