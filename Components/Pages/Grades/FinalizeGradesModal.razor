@@ -138,7 +138,7 @@
                 <button type="button" class="btn btn-secondary" @onclick="Close">
                     <i class="fa fa-times"></i> Close
                 </button>
-                @if (!isGradesFinalized)
+                @if (!isGradesFinalized && LearningPath.Students.Any())
                 {
                     <AuthorizeView Roles="Developer,Principal">
                         <Authorized>
@@ -173,6 +173,12 @@
                         This action cannot be undone.<br />
                         Are you sure you want to continue?
                     </p>
+                    @if (isFirstClassOfTerm)
+                    {
+                        <p class="text-danger mb-0">
+                            This is the first class to be finalized this term. Payments, discounts, class fees, new classes and adding students to a class will be closed for the whole school until the next term is set.
+                        </p>
+                    }
                 </div>
 
                 <div class="modal-footer">
@@ -213,6 +219,7 @@
     private Dictionary<int, string> principalRemarks = new();
     private bool showReportCardModal = false;
     private bool showFinalizeConfirm = false;
+    private bool isFirstClassOfTerm = false;
     private bool isGradesFinalized = false;
     private bool showErrorModal = false;
     private string errorMessage = string.Empty;
@@ -282,6 +289,7 @@
             return;
         }
 
+        isFirstClassOfTerm = !SchoolDataService.IsTermClosing();
         showFinalizeConfirm = true;
     }
 

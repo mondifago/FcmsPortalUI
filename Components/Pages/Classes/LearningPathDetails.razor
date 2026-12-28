@@ -572,8 +572,20 @@
             .Where(s => selectedStudentIds.Contains(s.Id))
             .ToList();
 
-        double amountTransferred = SchoolDataService.AddMultipleStudentsToLearningPath(Id, studentsToAdd);
         CloseAddStudentsModal();
+        double amountTransferred;
+
+        try
+        {
+            amountTransferred = SchoolDataService.AddMultipleStudentsToLearningPath(Id, studentsToAdd);
+        }
+        catch (BusinessRuleException ex)
+        {
+            errorModalTitle = "Cannot Add Students";
+            errorMessage = ex.Message;
+            showErrorModal = true;
+            return;
+        }
 
         if (amountTransferred > 0)
         {

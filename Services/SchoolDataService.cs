@@ -550,6 +550,8 @@ namespace FcmsPortalUI.Services
         #region Learning Paths
         public LearningPath AddLearningPath(LearningPath learningPath)
         {
+            ThrowIfTermClosing();
+
             using var context = _contextFactory.CreateDbContext();
 
             var school = context.School.FirstOrDefault();
@@ -735,7 +737,7 @@ namespace FcmsPortalUI.Services
 
         public LearningPath? GetLearningPathBasicInfo(int id)
         {
-            return _context.LearningPaths.FirstOrDefault(lp => lp.Id == id);
+            return _context.LearningPaths.AsNoTracking().FirstOrDefault(lp => lp.Id == id);
         }
 
         public LearningPath? GetLearningPathForAttendanceReport(int id)
@@ -861,6 +863,9 @@ namespace FcmsPortalUI.Services
                         $"{Util.GetLearningPathName(existingLearningPath)} has been approved and can no longer be edited.");
                 }
 
+                if (existingLearningPath.FeePerSemester != learningPath.FeePerSemester)
+                    ThrowIfTermClosing();
+
                 existingLearningPath.SemesterStartDate = learningPath.SemesterStartDate;
                 existingLearningPath.SemesterEndDate = learningPath.SemesterEndDate;
                 existingLearningPath.ExamsStartDate = learningPath.ExamsStartDate;
@@ -880,6 +885,8 @@ namespace FcmsPortalUI.Services
 
         public double AddStudentToLearningPath(int learningPathId, Student student)
         {
+            ThrowIfTermClosing();
+
             if (learningPathId == 0)
                 throw new ArgumentNullException(nameof(learningPathId));
             if (student == null)
@@ -916,6 +923,8 @@ namespace FcmsPortalUI.Services
 
         public double AddMultipleStudentsToLearningPath(int learningPathId, List<Student> studentsToAdd)
         {
+            ThrowIfTermClosing();
+
             if (learningPathId == 0)
                 throw new ArgumentNullException(nameof(learningPathId));
             if (studentsToAdd == null || !studentsToAdd.Any())
@@ -983,6 +992,25 @@ namespace FcmsPortalUI.Services
             {
                 throw new BusinessRuleException(
                     $"{Util.GetLearningPathName(existingLearningPath)} cannot be approved because its grades have not been finalized. Open 'Finalize Grade' and click 'Finalize All Grades'");
+            }
+
+            if (existingLearningPath.Semester == Semester.Third)
+            {
+                bool everyoneGraduates = LogicMethods.ShouldArchiveStudent(existingLearningPath.EducationLevel, existingLearningPath.ClassLevel);
+
+                int notPromoted = _context.Students
+                    .Where(student => student.LearningPathId == learningPathId)
+                    .Select(student => student.Id)
+                    .ToList()
+                    .Count(studentId => everyoneGraduates ||
+                        LogicMethods.CalculatePromotionGrade(GetStudentAllSemesterGrades(
+                            studentId, existingLearningPath.EducationLevel, existingLearningPath.ClassLevel)) >= FcmsConstants.PASSING_GRADE);
+
+                if (notPromoted > 0)
+                {
+                    throw new BusinessRuleException(
+                        $"{Util.GetLearningPathName(existingLearningPath)} cannot be approved yet. {notPromoted} student(s) still have to be promoted or graduated in 'Finalize Grades'.");
+                }
             }
 
             foreach (var student in existingLearningPath.Students.ToList())

@@ -83,10 +83,14 @@
 
             <div class="mb-3">
                 <label for="feePerSemester" class="form-label">Fee Per Term (₦)<span class="text-danger">*</span></label>
-                <InputNumber id="feePerSemester" @bind-Value="LearningPath.FeePerSemester" @bind-Value:after="OnFeePerSemesterChanged" class="form-control" />
+                <InputNumber id="feePerSemester" @bind-Value="LearningPath.FeePerSemester" @bind-Value:after="OnFeePerSemesterChanged" class="form-control" disabled="@isFeeClosed" />
                 <ValidationMessage For="@(() => LearningPath.FeePerSemester)" />
                 <small class="form-text text-muted">
                     Fee: @LearningPath.FeePerSemester.ToString("C", new CultureInfo("en-NG"))
+                    @if (isFeeClosed)
+                    {
+                        <span class="text-danger ms-1">(closed until the next term is set)</span>
+                    }
                 </small>
             </div>
         </div>
@@ -114,6 +118,7 @@
     private EditContext? editContext;
     private ValidationMessageStore? messageStore;
     private int academicYearStartYear = DateTime.Now.Year;
+    private bool isFeeClosed;
 
     protected override void OnInitialized()
     {
@@ -124,6 +129,7 @@
 
         editContext = new EditContext(LearningPath);
         messageStore = Util.CreateFieldAwareMessageStore(editContext);
+        isFeeClosed = LearningPath.Id != 0 && SchoolDataService.IsTermClosing();
     }
 
     private void LoadAvailableClassLevels()

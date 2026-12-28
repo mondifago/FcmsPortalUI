@@ -437,9 +437,22 @@
         if (selectedLearningPathId == 0 || student == null)
             return;
 
-        double amountTransferred = SchoolDataService.AddStudentToLearningPath(selectedLearningPathId, student);
-        LoadStudent();
         CloseLearningPathModal();
+        double amountTransferred;
+
+        try
+        {
+            amountTransferred = SchoolDataService.AddStudentToLearningPath(selectedLearningPathId, student);
+        }
+        catch (BusinessRuleException ex)
+        {
+            errorModalTitle = "Cannot Add Student";
+            errorMessage = ex.Message;
+            showErrorModal = true;
+            return;
+        }
+
+        LoadStudent();
 
         if (amountTransferred > 0)
         {

@@ -208,6 +208,7 @@ namespace FcmsPortalUI.Services
         List<ArchivedLearningPathPayment> GetArchivedLearningPathPayments(string academicYear, Semester semester);
         ArchivedSchoolPaymentSummary? GetArchivedSchoolPaymentSummary(string academicYear, Semester semester);
         void ArchiveSchoolPayments();
+        bool IsTermClosing();
         void ArchiveLearningPathPayments(LearningPath lp);
         #endregion
 

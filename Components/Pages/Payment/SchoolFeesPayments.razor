@@ -685,8 +685,16 @@
 
     private void RemoveAdjustment(int adjustmentId)
     {
-        SchoolDataService.DeleteFeeAdjustment(adjustmentId);
-        LoadPaymentData();
+        try
+        {
+            SchoolDataService.DeleteFeeAdjustment(adjustmentId);
+            LoadPaymentData();
+        }
+        catch (BusinessRuleException ex)
+        {
+            errorMessage = ex.Message;
+            showErrorModal = true;
+        }
     }
 
     private void AddPayment()
@@ -705,8 +713,16 @@
 
     private void RemovePayment(int paymentId)
     {
-        SchoolDataService.DeletePayment(paymentId);
-        LoadPaymentData();
+        try
+        {
+            SchoolDataService.DeletePayment(paymentId);
+            LoadPaymentData();
+        }
+        catch (BusinessRuleException ex)
+        {
+            errorMessage = ex.Message;
+            showErrorModal = true;
+        }
     }
 
     private void ViewPaymentDetails(Payment payment)
