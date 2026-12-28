@@ -1969,6 +1969,8 @@ namespace FcmsPortalUI.Services
         #region Payments
         public Payment AddPayment(Payment payment)
         {
+            ThrowIfTermClosing();
+
             var schoolFees = _context.SchoolFees
                 .Include(fees => fees.Payments)
                 .Include(fees => fees.Adjustments)
@@ -2021,6 +2023,8 @@ namespace FcmsPortalUI.Services
 
         public void UpdatePayment(Payment payment)
         {
+            ThrowIfTermClosing();
+
             var existingPayment = _context.Payments
                 .FirstOrDefault(candidate => candidate.Id == payment.Id);
 
@@ -2080,6 +2084,8 @@ namespace FcmsPortalUI.Services
 
         public void DeletePayment(int paymentId)
         {
+            ThrowIfTermClosing();
+
             var payment = _context.Payments
                 .Include(candidate => candidate.SchoolFees)
                 .FirstOrDefault(candidate => candidate.Id == paymentId);
@@ -2189,6 +2195,8 @@ namespace FcmsPortalUI.Services
 
         public FeeAdjustment AddFeeAdjustment(FeeAdjustment adjustment)
         {
+            ThrowIfTermClosing();
+
             var schoolFees = _context.SchoolFees
                 .Include(fees => fees.Adjustments)
                 .Include(fees => fees.Payments)
@@ -2227,6 +2235,8 @@ namespace FcmsPortalUI.Services
 
         public void DeleteFeeAdjustment(int adjustmentId)
         {
+            ThrowIfTermClosing();
+
             var adjustment = _context.FeeAdjustments
                 .Include(candidate => candidate.SchoolFees)
                 .FirstOrDefault(candidate => candidate.Id == adjustmentId);
