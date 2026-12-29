@@ -228,6 +228,7 @@ namespace FcmsPortalUI.Services
         #endregion
 
         #region Academic Period Management
+        string? GetAcademicTermError(int academicYearStartYear, Semester semester);
         AcademicPeriod? GetCurrentAcademicPeriod();
         void SetSchoolAcademicPeriod(AcademicPeriod academicPeriod);
         AcademicPeriod? GetAcademicPeriodByYearAndSemester(int academicYearStartYear, Semester semester);

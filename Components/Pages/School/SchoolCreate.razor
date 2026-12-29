@@ -133,12 +133,18 @@
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">Academic Year Start</label>
                                             <select @bind="academicYearStartYear" class="form-select">
-                                                @for (int year = DateTime.Now.Year - 1; year <= DateTime.Now.Year + 2; year++)
+                                                @foreach (var year in LogicMethods.GetSelectableAcademicYears(DateTime.Today))
                                                 {
                                                     <option value="@year">@year-@(year + 1)</option>
                                                 }
                                             </select>
                                             <small class="text-muted">Select the start year of the academic year</small>
+                                            @if (YearWarning != null)
+                                            {
+                                                <div class="alert alert-warning py-2 mt-2 mb-0">
+                                                    <i class="fa fa-exclamation-triangle me-1"></i>@YearWarning
+                                                </div>
+                                            }
                                         </div>
 
                                         <div class="col-md-6 mb-3">
@@ -238,6 +244,7 @@
     private DateTime? midTermBreakEnd = null;
     private bool showErrorModal = false;
     private string errorMessage = "";
+    private string? YearWarning => LogicMethods.GetAcademicYearWarning(academicYearStartYear, DateTime.Today);
 
     protected override void OnInitialized()
     {

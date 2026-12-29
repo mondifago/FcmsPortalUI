@@ -3590,11 +3590,54 @@ namespace FcmsPortalUI.Services
         #endregion
 
         #region Academic Period Management
+        public string? GetAcademicTermError(int academicYearStartYear, Semester semester)
+        {
+            var currentPeriod = GetCurrentAcademicPeriod();
+            if (currentPeriod == null || LogicMethods.IsSameTerm(currentPeriod, academicYearStartYear, semester))
+                return null;
+
+            using var context = _contextFactory.CreateDbContext();
+
+            var lastPastPeriod = context.AcademicPeriods
+                .AsNoTracking()
+                .Where(ap => ap.Id != currentPeriod.Id)
+                .OrderByDescending(ap => ap.AcademicYearStart.Year)
+                .ThenByDescending(ap => ap.Semester)
+                .FirstOrDefault();
+
+            if (lastPastPeriod != null && !LogicMethods.IsTermAfter(lastPastPeriod, academicYearStartYear, semester))
+                return $"This term is over. Only a term after {lastPastPeriod.DisplayName} can be set.";
+
+            var classes = context.LearningPaths
+                .Where(lp => lp.AcademicPeriodId == currentPeriod.Id)
+                .Select(lp => new { lp.ClassLevel, lp.ApprovalStatus, HasStudents = lp.Students.Any() })
+                .ToList();
+
+            if (!classes.Any())
+                return null;
+
+            if (classes.All(lp => !lp.HasStudents && lp.ApprovalStatus != PrincipalApprovalStatus.Approved))
+                return $"{currentPeriod.DisplayName} is not finished: its classes are still empty. Delete them first if you want to replace it.";
+
+            if (!LogicMethods.IsTermAfter(currentPeriod, academicYearStartYear, semester))
+                return $"This term comes before {currentPeriod.DisplayName}, which already has classes.";
+
+            var openClasses = classes
+                .Where(lp => lp.HasStudents)
+                .Select(lp => lp.ClassLevel.ToDisplayName())
+                .ToList();
+
+            return openClasses.Any()
+                ? $"{currentPeriod.DisplayName} is not finished. These classes have not been approved: {string.Join(", ", openClasses)}."
+                : null;
+        }
+
         public void SetSchoolAcademicPeriod(AcademicPeriod academicPeriod)
         {
-            var dateError = LogicMethods.GetAcademicPeriodDateError(academicPeriod);
-            if (dateError != null)
-                throw new BusinessRuleException(dateError);
+            var error = GetAcademicTermError(academicPeriod.AcademicYearStart.Year, academicPeriod.Semester) ??
+                        LogicMethods.GetAcademicPeriodDateError(academicPeriod);
+            if (error != null)
+                throw new BusinessRuleException(error);
 
             using var context = _contextFactory.CreateDbContext();
 
@@ -3602,9 +3645,11 @@ namespace FcmsPortalUI.Services
             if (school == null)
                 throw new InvalidOperationException("No school found.");
 
-            var existingPeriod = context.AcademicPeriods
-                .FirstOrDefault(ap => ap.AcademicYearStart.Year == academicPeriod.AcademicYearStart.Year &&
-                                      ap.Semester == academicPeriod.Semester);
+            var currentPeriod = context.AcademicPeriods.FirstOrDefault(ap => ap.Id == school.CurrentAcademicPeriodId);
+            bool isSameTerm = LogicMethods.IsSameTerm(currentPeriod, academicPeriod.AcademicYearStart.Year, academicPeriod.Semester);
+            bool hasClasses = context.LearningPaths.Any(lp => lp.AcademicPeriodId == school.CurrentAcademicPeriodId);
+
+            var existingPeriod = isSameTerm || !hasClasses ? currentPeriod : null;
 
             var existingPeriodId = existingPeriod?.Id ?? 0;
             var otherPeriods = context.AcademicPeriods
@@ -3618,15 +3663,6 @@ namespace FcmsPortalUI.Services
 
             if (existingPeriod == null)
             {
-                var openClasses = context.LearningPaths
-                .Where(lp => lp.AcademicPeriodId == school.CurrentAcademicPeriodId && lp.Students.Any())
-                .Select(lp => lp.ClassLevel)
-                .ToList();
-
-                if (openClasses.Any())
-                    throw new BusinessRuleException(
-                        $"The next term cannot be set yet. These classes have not been approved: {string.Join(", ", openClasses.Select(classLevel => classLevel.ToDisplayName()))}.");
-                
                 context.AcademicPeriods.Add(academicPeriod);
                 school.CurrentAcademicPeriod = academicPeriod;
 
@@ -3634,19 +3670,20 @@ namespace FcmsPortalUI.Services
             }
             else
             {
-                if (school.CurrentAcademicPeriodId == existingPeriod.Id)
+                if (isSameTerm)
                 {
                     foreach (var (shell, newDate) in PlanLessonMoves(context, existingPeriod, academicPeriod))
                         shell.DateTime = newDate;
                 }
 
                 context.PublicHolidays.AddRange(GetHolidaysToAdd(context, academicPeriod, existingPeriod));
+                existingPeriod.AcademicYearStart = academicPeriod.AcademicYearStart;
+                existingPeriod.Semester = academicPeriod.Semester;
                 existingPeriod.SemesterStartDate = academicPeriod.SemesterStartDate;
                 existingPeriod.SemesterEndDate = academicPeriod.SemesterEndDate;
                 existingPeriod.ExamsStartDate = academicPeriod.ExamsStartDate;
                 existingPeriod.MidTermBreakStart = academicPeriod.MidTermBreakStart;
                 existingPeriod.MidTermBreakEnd = academicPeriod.MidTermBreakEnd;
-                school.CurrentAcademicPeriodId = existingPeriod.Id;
             }
 
             context.SaveChanges();
@@ -3727,15 +3764,6 @@ namespace FcmsPortalUI.Services
             _academicPeriodLoaded = true;
             _cachedAcademicPeriodVersion = _academicPeriodVersion;
             return _cachedCurrentAcademicPeriod;
-        }
-
-        public AcademicPeriod? GetAcademicPeriodByYearAndSemester(int academicYearStartYear, Semester semester)
-        {
-            using var context = _contextFactory.CreateDbContext();
-
-            return context.AcademicPeriods
-                .AsNoTracking()
-                .FirstOrDefault(ap => ap.AcademicYearStart.Year == academicYearStartYear && ap.Semester == semester);
         }
 
         public List<AcademicPeriod> GetAllAcademicPeriods()
